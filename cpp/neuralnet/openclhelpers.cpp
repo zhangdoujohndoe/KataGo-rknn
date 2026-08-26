@@ -716,101 +716,103 @@ cl_int OpenCLHelpers::doBatchedXGemm_KM_KN_NM(
   return err;
 }
 
-cl_int OpenCLHelpers::doBatchedHGemmWmma_KM_KN_NM(
-  cl_kernel kernel,
-  cl_command_queue commandQueue,
-  const OpenCLTuneParams& tuneParams,
-  int M, int N, int K,
-  cl_mem A, cl_mem B, cl_mem C,
-  int numBatchElts,
-  cl_event* eventBuf
-) {
-  clSetKernelArg(kernel, 0, sizeof(int), (void *)&M);
-  clSetKernelArg(kernel, 1, sizeof(int), (void *)&N);
-  clSetKernelArg(kernel, 2, sizeof(int), (void *)&K);
-  clSetKernelArg(kernel, 3, sizeof(cl_mem), (void *)&A);
-  clSetKernelArg(kernel, 4, sizeof(cl_mem), (void *)&B);
-  clSetKernelArg(kernel, 5, sizeof(cl_mem), (void *)&C);
+// [patch] F cl_int OpenCLHelpers::doBatchedHGemmWmma_KM_KN_NM(: commented out:
+//cl_int OpenCLHelpers::doBatchedHGemmWmma_KM_KN_NM(
+//  cl_kernel kernel,
+//  cl_command_queue commandQueue,
+//  const OpenCLTuneParams& tuneParams,
+//  int M, int N, int K,
+//  cl_mem A, cl_mem B, cl_mem C,
+//  int numBatchElts,
+//  cl_event* eventBuf
+//) {
+//  clSetKernelArg(kernel, 0, sizeof(int), (void *)&M);
+//  clSetKernelArg(kernel, 1, sizeof(int), (void *)&N);
+//  clSetKernelArg(kernel, 2, sizeof(int), (void *)&K);
+//  clSetKernelArg(kernel, 3, sizeof(cl_mem), (void *)&A);
+//  clSetKernelArg(kernel, 4, sizeof(cl_mem), (void *)&B);
+//  clSetKernelArg(kernel, 5, sizeof(cl_mem), (void *)&C);
 
-  // Always check these
-  testAssert(M % tuneParams.hGemmWmma.MWG == 0);
-  testAssert(N % tuneParams.hGemmWmma.NWG == 0);
-  testAssert(K % tuneParams.hGemmWmma.KWG == 0);
+//  // Always check these
+//  testAssert(M % tuneParams.hGemmWmma.MWG == 0);
+//  testAssert(N % tuneParams.hGemmWmma.NWG == 0);
+//  testAssert(K % tuneParams.hGemmWmma.KWG == 0);
 
-  // FP16 requires this. Should be checked in tuner, so these should be true at this point.
-  // Guaranteed by HGemmWmmaParams::isValid() which is checked at load time.
-  assert(tuneParams.hGemmWmma.KWG % 16 == 0);
-  assert(tuneParams.hGemmWmma.MWG % 8 == 0);
-  assert(tuneParams.hGemmWmma.NWG % 8 == 0);
+//  // FP16 requires this. Should be checked in tuner, so these should be true at this point.
+//  // Guaranteed by HGemmWmmaParams::isValid() which is checked at load time.
+//  assert(tuneParams.hGemmWmma.KWG % 16 == 0);
+//  assert(tuneParams.hGemmWmma.MWG % 8 == 0);
+//  assert(tuneParams.hGemmWmma.NWG % 8 == 0);
 
-  static constexpr int nKernelDims = 3;
-  const size_t MWAVE = tuneParams.hGemmWmma.MWAVE;
-  const size_t NWAVE = tuneParams.hGemmWmma.NWAVE;
-  const size_t MWARP = tuneParams.hGemmWmma.MWARP;
-  const size_t NWARP = tuneParams.hGemmWmma.NWARP;
-  const size_t MWG = tuneParams.hGemmWmma.MWG;
-  const size_t NWG = tuneParams.hGemmWmma.NWG;
-  const size_t WARP_SIZE = 32;
+//  static constexpr int nKernelDims = 3;
+//  const size_t MWAVE = tuneParams.hGemmWmma.MWAVE;
+//  const size_t NWAVE = tuneParams.hGemmWmma.NWAVE;
+//  const size_t MWARP = tuneParams.hGemmWmma.MWARP;
+//  const size_t NWARP = tuneParams.hGemmWmma.NWARP;
+//  const size_t MWG = tuneParams.hGemmWmma.MWG;
+//  const size_t NWG = tuneParams.hGemmWmma.NWG;
+//  const size_t WARP_SIZE = 32;
 
-  size_t globalSizes[nKernelDims] = {M * MWAVE / MWG / MWARP * WARP_SIZE, N * NWAVE / NWG / NWARP, (size_t)numBatchElts};
-  size_t localSizes[nKernelDims] = {MWAVE/MWARP * WARP_SIZE, NWAVE/NWARP, 1};
+//  size_t globalSizes[nKernelDims] = {M * MWAVE / MWG / MWARP * WARP_SIZE, N * NWAVE / NWG / NWARP, (size_t)numBatchElts};
+//  size_t localSizes[nKernelDims] = {MWAVE/MWARP * WARP_SIZE, NWAVE/NWARP, 1};
 
-  cl_int err;
-  err = clEnqueueNDRangeKernel(
-    commandQueue, kernel, nKernelDims, NULL, globalSizes, localSizes, 0, NULL, eventBuf
-  );
-  return err;
-}
+//  cl_int err;
+//  err = clEnqueueNDRangeKernel(
+//    commandQueue, kernel, nKernelDims, NULL, globalSizes, localSizes, 0, NULL, eventBuf
+//  );
+//  return err;
+//}
 
-cl_int OpenCLHelpers::doHGemmWmma_NCHW_ICOC(
-  cl_kernel kernel,
-  cl_command_queue commandQueue,
-  const OpenCLTuneParams& tuneParams,
-  int batchSize, int cSize, int hwSize, int ocSize,
-  cl_mem paddedA, cl_mem B, cl_mem C,
-  cl_event* eventBuf
-) {
-  // Always check these
-  testAssert(ocSize % tuneParams.hGemmWmmaNCHW.NWG == 0);
-  testAssert(cSize % tuneParams.hGemmWmmaNCHW.KWG == 0);
-  testAssert(ocSize % tuneParams.hGemmWmmaNCHW.getRequiredCDivisor() == 0);
-  testAssert(cSize % tuneParams.hGemmWmmaNCHW.getRequiredCDivisor() == 0);
+// [patch] F cl_int OpenCLHelpers::doHGemmWmma_NCHW_ICOC(: commented out:
+//cl_int OpenCLHelpers::doHGemmWmma_NCHW_ICOC(
+//  cl_kernel kernel,
+//  cl_command_queue commandQueue,
+//  const OpenCLTuneParams& tuneParams,
+//  int batchSize, int cSize, int hwSize, int ocSize,
+//  cl_mem paddedA, cl_mem B, cl_mem C,
+//  cl_event* eventBuf
+//) {
+//  // Always check these
+//  testAssert(ocSize % tuneParams.hGemmWmmaNCHW.NWG == 0);
+//  testAssert(cSize % tuneParams.hGemmWmmaNCHW.KWG == 0);
+//  testAssert(ocSize % tuneParams.hGemmWmmaNCHW.getRequiredCDivisor() == 0);
+//  testAssert(cSize % tuneParams.hGemmWmmaNCHW.getRequiredCDivisor() == 0);
 
-  // FP16 requires this. Should be checked in tuner, so these should be true at this point.
-  // Guaranteed by HGemmWmmaNCHWParams::isValid() which is checked at load time.
-  assert(tuneParams.hGemmWmmaNCHW.KWG % 16 == 0);
-  assert(tuneParams.hGemmWmmaNCHW.MWG % 8 == 0);
-  assert(tuneParams.hGemmWmmaNCHW.NWG % 8 == 0);
+//  // FP16 requires this. Should be checked in tuner, so these should be true at this point.
+//  // Guaranteed by HGemmWmmaNCHWParams::isValid() which is checked at load time.
+//  assert(tuneParams.hGemmWmmaNCHW.KWG % 16 == 0);
+//  assert(tuneParams.hGemmWmmaNCHW.MWG % 8 == 0);
+//  assert(tuneParams.hGemmWmmaNCHW.NWG % 8 == 0);
 
-  static constexpr int nKernelDims = 3;
-  const size_t MWAVE = tuneParams.hGemmWmmaNCHW.MWAVE;
-  const size_t NWAVE = tuneParams.hGemmWmmaNCHW.NWAVE;
-  const size_t MWARP = tuneParams.hGemmWmmaNCHW.MWARP;
-  const size_t NWARP = tuneParams.hGemmWmmaNCHW.NWARP;
-  const size_t MWG = tuneParams.hGemmWmmaNCHW.MWG;
-  const size_t NWG = tuneParams.hGemmWmmaNCHW.NWG;
-  const size_t WARP_SIZE = 32;
+//  static constexpr int nKernelDims = 3;
+//  const size_t MWAVE = tuneParams.hGemmWmmaNCHW.MWAVE;
+//  const size_t NWAVE = tuneParams.hGemmWmmaNCHW.NWAVE;
+//  const size_t MWARP = tuneParams.hGemmWmmaNCHW.MWARP;
+//  const size_t NWARP = tuneParams.hGemmWmmaNCHW.NWARP;
+//  const size_t MWG = tuneParams.hGemmWmmaNCHW.MWG;
+//  const size_t NWG = tuneParams.hGemmWmmaNCHW.NWG;
+//  const size_t WARP_SIZE = 32;
 
-  int hwSizePadded = (int)roundUpToMultiple(hwSize, MWG);
+//  int hwSizePadded = (int)roundUpToMultiple(hwSize, MWG);
 
-  clSetKernelArg(kernel, 0, sizeof(int), (void *)&cSize);
-  clSetKernelArg(kernel, 1, sizeof(int), (void *)&hwSize);
-  clSetKernelArg(kernel, 2, sizeof(int), (void *)&ocSize);
-  clSetKernelArg(kernel, 3, sizeof(cl_mem), (void *)&paddedA);
-  clSetKernelArg(kernel, 4, sizeof(cl_mem), (void *)&B);
-  clSetKernelArg(kernel, 5, sizeof(cl_mem), (void *)&C);
+//  clSetKernelArg(kernel, 0, sizeof(int), (void *)&cSize);
+//  clSetKernelArg(kernel, 1, sizeof(int), (void *)&hwSize);
+//  clSetKernelArg(kernel, 2, sizeof(int), (void *)&ocSize);
+//  clSetKernelArg(kernel, 3, sizeof(cl_mem), (void *)&paddedA);
+//  clSetKernelArg(kernel, 4, sizeof(cl_mem), (void *)&B);
+//  clSetKernelArg(kernel, 5, sizeof(cl_mem), (void *)&C);
 
-  // Dispatch enough workgroups to cover hwSizePadded (rounded up to MWG).
-  // The kernel skips WMMA fragments that extend past hwSize.
-  size_t globalSizes[nKernelDims] = {(size_t)hwSizePadded * MWAVE / MWG / MWARP * WARP_SIZE, ocSize * NWAVE / NWG / NWARP, (size_t)batchSize};
-  size_t localSizes[nKernelDims] = {MWAVE/MWARP * WARP_SIZE, NWAVE/NWARP, 1};
+//  // Dispatch enough workgroups to cover hwSizePadded (rounded up to MWG).
+//  // The kernel skips WMMA fragments that extend past hwSize.
+//  size_t globalSizes[nKernelDims] = {(size_t)hwSizePadded * MWAVE / MWG / MWARP * WARP_SIZE, ocSize * NWAVE / NWG / NWARP, (size_t)batchSize};
+//  size_t localSizes[nKernelDims] = {MWAVE/MWARP * WARP_SIZE, NWAVE/NWARP, 1};
 
-  cl_int err;
-  err = clEnqueueNDRangeKernel(
-    commandQueue, kernel, nKernelDims, NULL, globalSizes, localSizes, 0, NULL, eventBuf
-  );
-  return err;
-}
+//  cl_int err;
+//  err = clEnqueueNDRangeKernel(
+//    commandQueue, kernel, nKernelDims, NULL, globalSizes, localSizes, 0, NULL, eventBuf
+//  );
+//  return err;
+//}
 
 cl_int OpenCLHelpers::doBatchedXGemmDirect_KM_KN_NM(
   cl_kernel kernel,

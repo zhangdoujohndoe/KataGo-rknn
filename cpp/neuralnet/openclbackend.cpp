@@ -186,7 +186,7 @@ struct CompiledPrograms {
   CLProgram xgemmDirectProgram;
   CLProgram xgemmDirectProgramAlwaysFP32;
   CLProgram xgemmProgram;
-  CLProgram hgemmWmmaNCHWProgram;
+  // [patch] WMMA-NCHW program member removed.
 
   CompiledPrograms(
     const cl_context& context,
@@ -358,19 +358,8 @@ struct CompiledPrograms {
       "xgemmDirectProgramAlwaysFP32", context, deviceIdsToUse, OpenCLKernels::xgemmDirect,
       tuneParams.xGemmDirect.compileOptions() + " -DROUTINE_GEMMBATCHED"
     );
-    if(usingFP16TensorCores) {
-      xgemmProgram = compileProgram(
-        "hgemmWmmaProgram", context, deviceIdsToUse, OpenCLKernels::hgemmWmma,
-        tuneParams.hGemmWmma.compileOptions() + maybeFP16CompileOptions
-      );
-      if(usingFP16TensorCoresFor1x1) {
-        hgemmWmmaNCHWProgram = compileProgram(
-          "hgemmWmmaNCHWProgram", context, deviceIdsToUse, OpenCLKernels::hgemmWmmaNCHW,
-          tuneParams.hGemmWmmaNCHW.compileOptions() + maybeFP16CompileOptions
-        );
-      }
-    }
-    else if(usingFP16Compute) {
+    // [patch] WMMA compile branch removed.
+    if(usingFP16Compute) {
       xgemmProgram = compileProgram(
         "xgemmProgram", context, deviceIdsToUse, OpenCLKernels::xgemm,
         tuneParams.xGemm16.compileOptions() + maybeFP16CompileOptions
@@ -444,15 +433,15 @@ struct ComputeContext {
         else {
           useFP16Storage = tuneParams.canUseFP16Storage;
           useFP16Compute = tuneParams.canUseFP16Compute && (tuneParams.shouldUseFP16Compute || (tuneParams.canUseFP16Storage && !tuneParams.canUseFP16TensorCores));
-          useFP16TensorCores = tuneParams.canUseFP16TensorCores;
-          useFP16TensorCoresFor1x1 = tuneParams.canUseFP16TensorCoresFor1x1;
+          useFP16TensorCores = false; // [patch] WMMA disabled
+          useFP16TensorCoresFor1x1 = false; // [patch] WMMA disabled
         }
       }
       else if(useFP16Mode == enabled_t::Auto) {
         useFP16Storage = tuneParams.shouldUseFP16Storage;
         useFP16Compute = tuneParams.shouldUseFP16Compute;
-        useFP16TensorCores = tuneParams.shouldUseFP16TensorCores;
-        useFP16TensorCoresFor1x1 = tuneParams.shouldUseFP16TensorCoresFor1x1;
+        useFP16TensorCores = false; // [patch] WMMA disabled
+        useFP16TensorCoresFor1x1 = false; // [patch] WMMA disabled
       }
 
       CompiledPrograms* compiledPrograms = new CompiledPrograms(
@@ -610,7 +599,7 @@ struct ComputeHandleInternal {
   CLKernel xgemmDirectBatchedTTKernelAlwaysFP32;
   CLKernel xgemmDirectStridedBatchedNNKernel;
   CLKernel xgemmBatchedNNKernel;
-  CLKernel hgemmWmmaNCHWKernel;
+  // [patch] WMMA-NCHW kernel member removed.
 
   // Shared transformer attention kernel set (lazily created)
   TransformerAttentionKernelSet* attnKernelSet;
@@ -725,13 +714,8 @@ struct ComputeHandleInternal {
     CHECK_ERR(err);
     xgemmDirectStridedBatchedNNKernel = clCreateKernel(progs->xgemmDirectProgram, "XgemmDirectStridedBatchedNN", &err);
     CHECK_ERR(err);
-    if(usingFP16TensorCores)
-      xgemmBatchedNNKernel = clCreateKernel(progs->xgemmProgram, "hgemmWmmaBatched", &err);
-    else
-      xgemmBatchedNNKernel = clCreateKernel(progs->xgemmProgram, "XgemmBatched", &err);
-    if(usingFP16TensorCoresFor1x1) {
-      hgemmWmmaNCHWKernel = clCreateKernel(progs->hgemmWmmaNCHWProgram, "hgemmWmmaNCHW", &err);
-    }
+    // [patch] WMMA kernel selection removed; always create the standard batched kernel.
+    xgemmBatchedNNKernel = clCreateKernel(progs->xgemmProgram, "XgemmBatched", &err);
     CHECK_ERR(err);
   }
 
@@ -752,9 +736,7 @@ struct ComputeHandleInternal {
   int getXGemmKPaddingMult() const {
     return tuneParams.getXGemmKPaddingMult(usingFP16Compute,usingFP16TensorCores);
   }
-  int getHGemmWmmaNCHWRequiredCDivisor() const {
-    return tuneParams.hGemmWmmaNCHW.getRequiredCDivisor();
-  }
+  // [patch] WMMA-NCHW C-divisor accessor removed.
 
   string getFP16CompileOptions() const {
     string opts;
@@ -1088,7 +1070,7 @@ struct ConvLayer {
   const int nnYLen;
   const int paddedNNXYLen;
 
-  bool usingHGemmWmmaNHCW; // For 1x1 convs
+  // [patch] WMMA-1x1 selection flag removed.
 
   int numTilesX;
   int numTilesY;
@@ -1125,7 +1107,7 @@ struct ConvLayer {
       throw StringError("OpenCL backend: Encountered convolution dilation factors other than 1, not supported");
 
     //Initial values unless overrided below
-    usingHGemmWmmaNHCW = false;
+    // [patch] WMMA-1x1 selection removed.
     numTilesX = 0;
     numTilesY = 0;
     inTileXYSize = 0;
@@ -1140,11 +1122,7 @@ struct ConvLayer {
         }
       }
       filter = createReadOnlyBuffer(handle,transWeights,useFP16);
-      if(handle->usingFP16TensorCoresFor1x1) {
-        if(inChannels % handle->getHGemmWmmaNCHWRequiredCDivisor() == 0 && outChannels % handle->getHGemmWmmaNCHWRequiredCDivisor() == 0) {
-          usingHGemmWmmaNHCW = true;
-        }
-      }
+      // [patch] WMMA-1x1 selection removed.
     }
     else if((convXSize == 3 && convYSize == 3) || (convXSize == 5 && convYSize == 5)) {
       int inTileXSize = convXSize == 3 ? handle->tuneParams.conv3x3.INTILE_XSIZE : handle->tuneParams.conv5x5.INTILE_XSIZE;
@@ -1276,7 +1254,7 @@ struct ConvLayer {
 
   void apply(ComputeHandleInternal* handle, int batchSize, cl_mem input, cl_mem output, cl_mem convWorkspace, cl_mem convWorkspace2) const {
     if(convXSize == 1 && convYSize == 1) {
-      if(!usingHGemmWmmaNHCW) {
+      {
         int filterStride = 0; //Reuse same filter for all matrices in batch
         int inputStride = paddedNNXYLen * inChannels;
         int outputStride = paddedNNXYLen * outChannels;
@@ -1296,6 +1274,7 @@ struct ConvLayer {
         MAYBE_PROFILE("MATMULCONV1x1");
         MAYBE_FREE_EVENT;
       }
+      /* [patch] WMMA-1x1 dispatch branch removed.
       else {
         // Input is already padded to paddedNNXYLen which satisfies WMMA alignment
         cl_int err;
@@ -1312,6 +1291,7 @@ struct ConvLayer {
         MAYBE_PROFILE("HGEMM1x1");
         MAYBE_FREE_EVENT;
       }
+      */
     }
     else if((convXSize == 3 && convYSize == 3) || (convXSize == 5 && convYSize == 5)) {
 
@@ -1344,18 +1324,7 @@ struct ConvLayer {
 
         cl_int err;
         MAYBE_EVENT;
-        if(handle->usingFP16TensorCores) {
-          err = doBatchedHGemmWmma_KM_KN_NM(
-            handle->xgemmBatchedNNKernel,
-            handle->commandQueue,
-            handle->tuneParams,
-            numTilesTotalPadded, outChannelsPadded, inChannelsPadded,
-            convWorkspace, filter, convWorkspace2,
-            inTileXYSize,
-            MAYBE_EVENTREF
-          );
-        }
-        else {
+        // [patch] WMMA batched dispatch removed; always use the standard batched GEMM.
           err = doBatchedXGemm_KM_KN_NM(
             handle->xgemmBatchedNNKernel,
             handle->commandQueue,
@@ -1365,7 +1334,6 @@ struct ConvLayer {
             inTileXYSize,
             MAYBE_EVENTREF
           );
-        }
         CHECK_ERR(err);
         if(convXSize == 3 && convYSize == 3) { MAYBE_PROFILE("MATMULCONV3x3"); }
         else { MAYBE_PROFILE("MATMULCONV5x5"); }
@@ -1511,18 +1479,7 @@ struct ConvLayer {
 
         cl_int err;
         MAYBE_EVENT;
-        if(handle->usingFP16TensorCores) {
-          err = doBatchedHGemmWmma_KM_KN_NM(
-            handle->xgemmBatchedNNKernel,
-            handle->commandQueue,
-            handle->tuneParams,
-            numTilesTotalPadded, outChannelsPadded, inChannelsPadded,
-            convWorkspace, filter, convWorkspace2,
-            inTileXYSize,
-            MAYBE_EVENTREF
-          );
-        }
-        else {
+        // [patch] WMMA batched dispatch removed; always use the standard batched GEMM.
           err = doBatchedXGemm_KM_KN_NM(
             handle->xgemmBatchedNNKernel,
             handle->commandQueue,
@@ -1532,7 +1489,6 @@ struct ConvLayer {
             inTileXYSize,
             MAYBE_EVENTREF
           );
-        }
         CHECK_ERR(err);
         if(convXSize == 3 && convYSize == 3) { MAYBE_PROFILE("MATMULCONV3x3BNACT"); }
         else { MAYBE_PROFILE("MATMULCONV5x5BNACT"); }
@@ -2269,7 +2225,7 @@ struct TransformerMatMulLayer {
   const int inChannels;
   const int outChannels;
   const int paddedNNXYLen;
-  bool usingHGemmWmmaNHCW;
+  // [patch] WMMA-1x1 selection flag removed.
 
   cl_mem filter;
 
@@ -2280,8 +2236,7 @@ struct TransformerMatMulLayer {
     name(desc->name),
     inChannels(desc->inChannels),
     outChannels(desc->outChannels),
-    paddedNNXYLen(handle->paddedNNXYLen),
-    usingHGemmWmmaNHCW(false)
+    paddedNNXYLen(handle->paddedNNXYLen)
   {
     testAssert(desc->weights.size() == (size_t)(inChannels * outChannels));
     // MatMulLayerDesc weights are (inC, outC): weights[ic * outC + oc]
@@ -2290,11 +2245,7 @@ struct TransformerMatMulLayer {
     bool useFP16 = handle->usingFP16Storage;
     filter = createReadOnlyBuffer(handle, weights, useFP16);
 
-    if(handle->usingFP16TensorCoresFor1x1) {
-      if(inChannels % handle->getHGemmWmmaNCHWRequiredCDivisor() == 0 && outChannels % handle->getHGemmWmmaNCHWRequiredCDivisor() == 0) {
-        usingHGemmWmmaNHCW = true;
-      }
-    }
+    // [patch] WMMA-1x1 selection removed.
   }
 
   ~TransformerMatMulLayer() {
@@ -2305,7 +2256,7 @@ struct TransformerMatMulLayer {
   // This is identical to a 1x1 convolution: output[n,oc,xy] = sum_ic input[n,ic,xy] * weight[ic,oc]
   void apply(ComputeHandleInternal* handle, int batchSize, cl_mem input, cl_mem output, cl_mem mask, cl_mem convWorkspace) const {
     (void)mask;
-    if(!usingHGemmWmmaNHCW) {
+    {
       (void)convWorkspace;
       int filterStride = 0; // Reuse same filter for all batch elements
       int inputStride = paddedNNXYLen * inChannels;
@@ -2326,6 +2277,7 @@ struct TransformerMatMulLayer {
       MAYBE_PROFILE("TransformerMatMul");
       MAYBE_FREE_EVENT;
     }
+    /* [patch] WMMA-1x1 dispatch branch removed.
     else {
       // Input is already padded to paddedNNXYLen which satisfies WMMA alignment
       (void)convWorkspace;
@@ -2343,6 +2295,7 @@ struct TransformerMatMulLayer {
       MAYBE_PROFILE("TransformerMatMulHGemm");
       MAYBE_FREE_EVENT;
     }
+    */
   }
 
   ConvWorkspaceEltsNeeded requiredConvWorkspaceElts(ComputeHandleInternal* handle, size_t maxBatchSize) const {
@@ -3831,22 +3784,6 @@ void NeuralNet::printDevices() {
   }
 }
 
-std::string NeuralNet::getRuntimeBackendDetail(ConfigParser& cfg) {
-  (void)cfg;
-  return std::string();
-}
-
-NeuralNet::BatchPolicy NeuralNet::getBatchPolicy(ConfigParser& cfg) {
-  (void)cfg;
-  return NeuralNet::BatchPolicy::Dynamic;
-}
-
-int NeuralNet::getNumEffectiveDevices(ConfigParser& cfg, const std::vector<int>& gpuIdxByServerThread) {
-  (void)cfg;
-  std::set<int> distinctDevices(gpuIdxByServerThread.begin(), gpuIdxByServerThread.end());
-  return std::max(1, (int)distinctDevices.size());
-}
-
 //--------------------------------------------------------------
 
 struct InputBuffers {
@@ -3913,7 +3850,7 @@ struct InputBuffers {
 
     userInputBuffer = new float[(size_t)m.numInputChannels * maxBatchSize * nnXLen * nnYLen];
     // Allocate half buffer large enough for padded spatial dimensions (paddedNNXYLen may be larger than nnXLen*nnYLen)
-    int maxPaddedNNXYLen = roundUpToMultipleInt(nnXLen * nnYLen, OpenCLParams::HGemmWmmaNCHWParams::MAX_MWARP);
+    int maxPaddedNNXYLen = nnXLen * nnYLen; // [patch] WMMA spatial over-allocation removed
     userInputBufferHalf = new half_t[(size_t)m.numInputChannels * maxBatchSize * maxPaddedNNXYLen];
     userInputGlobalBuffer = new float[(size_t)m.numInputGlobalChannels * maxBatchSize];
     if(m.numInputMetaChannels > 0)

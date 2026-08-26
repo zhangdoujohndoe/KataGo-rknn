@@ -131,24 +131,9 @@ namespace OpenCLHelpers {
     cl_event* eventBuf
   );
 
-  cl_int doBatchedHGemmWmma_KM_KN_NM(
-    cl_kernel kernel,
-    cl_command_queue commandQueue,
-    const OpenCLTuneParams& tuneParams,
-    int M, int N, int K,
-    cl_mem A, cl_mem B, cl_mem C,
-    int numBatchElts,
-    cl_event* eventBuf
-  );
+  // [patch] WMMA batched dispatch removed.
 
-  cl_int doHGemmWmma_NCHW_ICOC(
-    cl_kernel kernel,
-    cl_command_queue commandQueue,
-    const OpenCLTuneParams& tuneParams,
-    int batchSize, int cSize, int hwSize, int ocSize,
-    cl_mem paddedA, cl_mem B, cl_mem C,
-    cl_event* eventBuf
-  );
+  // [patch] WMMA-NCHW dispatch removed.
 
   cl_int doBatchedXGemmDirect_KM_KN_NM(
     cl_kernel kernel,

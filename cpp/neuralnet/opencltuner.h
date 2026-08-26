@@ -51,56 +51,9 @@ namespace OpenCLParams {
     bool isSimple() const;
   };
 
-  struct HGemmWmmaParams {
-    int MWG = 16;
-    int NWG = 16;
-    int KWG = 16;
-    int MWAVE = 16;
-    int NWAVE = 16;
-    int MWARP = 16;
-    int NWARP = 16;
-    int VWM = 2;
-    int VWN = 2;
-    int SA = 0;
-    int SB = 0;
+  // [patch] WMMA params struct removed (WMMA kernels cannot be compiled by the Mali driver).
 
-    std::string desc() const;
-    std::string compileOptions() const;
-    void fillFromDesc(const std::string& fileName, const std::string& desc);
-    bool isValid() const;
-    bool isSimple() const;
-  };
-
-  struct HGemmWmmaNCHWParams {
-    // Maximum MWARP allowed for NCHW WMMA. Spatial padding (paddedNNXYLen) must be aligned
-    // to MWARP so that WMMA fragments don't straddle the boundary. Keeping this small
-    // minimizes wasted padding. Buffer overallocation also uses this as an upper bound.
-    static constexpr int MAX_MWARP = 16;
-
-    int MWG = 16;
-    int NWG = 16;
-    int KWG = 16;
-    int MWAVE = 16;
-    int NWAVE = 16;
-    int MWARP = 16;
-    int NWARP = 16;
-    int VWM = 1;
-    int VWN = 2;
-    int SB = 0;
-
-    // Pad kernel parameters (legacy, no longer tuned but kept for tune file compatibility)
-    int PAD_ELTS_PER_THREAD = 1;
-    int PAD_ROWS_PER_THREAD = 1;
-
-    std::string desc() const;
-    std::string compileOptions() const;
-    std::string padDesc() const;
-    std::string padCompileOptions() const;
-    int getRequiredCDivisor() const; // Use of HGemmWmmaNCHW on a matrix mult requires that input and output C is divisble by this
-    void fillFromDesc(const std::string& fileName, const std::string& desc);
-    bool isValid() const;
-    bool isSimple() const;
-  };
+  // [patch] WMMA-NCHW params struct removed (WMMA kernels cannot be compiled by the Mali driver).
 
   struct Conv3x3Params {
     //Winograd input and output tile sizes
@@ -227,8 +180,7 @@ struct OpenCLTuneParams {
   OpenCLParams::XGemmParams xGemm16 = OpenCLParams::XGemmParams();
   bool shouldUseFP16TensorCores = false;
   bool shouldUseFP16TensorCoresFor1x1 = false;
-  OpenCLParams::HGemmWmmaParams hGemmWmma = OpenCLParams::HGemmWmmaParams();
-  OpenCLParams::HGemmWmmaNCHWParams hGemmWmmaNCHW = OpenCLParams::HGemmWmmaNCHWParams();
+  // [patch] WMMA tuning-param members removed (WMMA kernels cannot be compiled by the Mali driver).
 
   OpenCLParams::Conv3x3Params conv3x3 = OpenCLParams::Conv3x3Params();
   OpenCLParams::Conv5x5Params conv5x5 = OpenCLParams::Conv5x5Params();

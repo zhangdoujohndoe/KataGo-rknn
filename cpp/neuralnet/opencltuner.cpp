@@ -203,190 +203,191 @@ bool OpenCLParams::XGemmParams::isSimple() const {
   return true;
 }
 
-string OpenCLParams::HGemmWmmaParams::desc() const {
-  string s;
-  s += "MWG=" + Global::intToString(MWG);
-  s += " NWG=" + Global::intToString(NWG);
-  s += " KWG=" + Global::intToString(KWG);
-  s += " MWAVE=" + Global::intToString(MWAVE);
-  s += " NWAVE=" + Global::intToString(NWAVE);
-  s += " MWARP=" + Global::intToString(MWARP);
-  s += " NWARP=" + Global::intToString(NWARP);
-  s += " VWM=" + Global::intToString(VWM);
-  s += " VWN=" + Global::intToString(VWN);
-  s += " SA=" + Global::intToString(SA);
-  s += " SB=" + Global::intToString(SB);
-  return s;
-}
-string OpenCLParams::HGemmWmmaParams::compileOptions() const {
-  string s;
-  s += "-DMWG=" + Global::intToString(MWG);
-  s += " -DNWG=" + Global::intToString(NWG);
-  s += " -DKWG=" + Global::intToString(KWG);
-  s += " -DMWAVE=" + Global::intToString(MWAVE);
-  s += " -DNWAVE=" + Global::intToString(NWAVE);
-  s += " -DMWARP=" + Global::intToString(MWARP);
-  s += " -DNWARP=" + Global::intToString(NWARP);
-  s += " -DVWM=" + Global::intToString(VWM);
-  s += " -DVWN=" + Global::intToString(VWN);
-  s += " -DSA=" + Global::intToString(SA);
-  s += " -DSB=" + Global::intToString(SB);
-  return s;
-}
-void OpenCLParams::HGemmWmmaParams::fillFromDesc(const string& fileName, const string& desc) {
-  map<string,int> kvs = readDescKeyValues(fileName, desc);
-  MWG = getInt(kvs,"MWG",MWG);
-  NWG = getInt(kvs,"NWG",NWG);
-  KWG = getInt(kvs,"KWG",KWG);
-  MWAVE = getInt(kvs,"MWAVE",MWAVE);
-  NWAVE = getInt(kvs,"NWAVE",NWAVE);
-  MWARP = getInt(kvs,"MWARP",MWARP);
-  NWARP = getInt(kvs,"NWARP",NWARP);
-  VWM = getInt(kvs,"VWM",VWM);
-  VWN = getInt(kvs,"VWN",VWN);
-  SA = getInt(kvs,"SA",SA);
-  SB = getInt(kvs,"SB",SB);
-}
-bool OpenCLParams::HGemmWmmaParams::isValid() const {
-  if(MWG <= 0) return false;
-  if(NWG <= 0) return false;
-  if(KWG <= 0) return false;
-  if(MWAVE <= 0) return false;
-  if(NWAVE <= 0) return false;
-  if(MWARP <= 0) return false;
-  if(NWARP <= 0) return false;
-  if(VWM <= 0) return false;
-  if(VWN <= 0) return false;
-  if(SA < 0 || SA > 1) return false;
-  if(SB < 0 || SB > 1) return false;
-  if(SA == 0 && VWM != 2) return false;
-  if(SB == 0 && VWN != 2) return false;
+// [patch] B1: commented out:
+//string OpenCLParams::HGemmWmmaParams::desc() const {
+//  string s;
+//  s += "MWG=" + Global::intToString(MWG);
+//  s += " NWG=" + Global::intToString(NWG);
+//  s += " KWG=" + Global::intToString(KWG);
+//  s += " MWAVE=" + Global::intToString(MWAVE);
+//  s += " NWAVE=" + Global::intToString(NWAVE);
+//  s += " MWARP=" + Global::intToString(MWARP);
+//  s += " NWARP=" + Global::intToString(NWARP);
+//  s += " VWM=" + Global::intToString(VWM);
+//  s += " VWN=" + Global::intToString(VWN);
+//  s += " SA=" + Global::intToString(SA);
+//  s += " SB=" + Global::intToString(SB);
+//  return s;
+//}
+//string OpenCLParams::HGemmWmmaParams::compileOptions() const {
+//  string s;
+//  s += "-DMWG=" + Global::intToString(MWG);
+//  s += " -DNWG=" + Global::intToString(NWG);
+//  s += " -DKWG=" + Global::intToString(KWG);
+//  s += " -DMWAVE=" + Global::intToString(MWAVE);
+//  s += " -DNWAVE=" + Global::intToString(NWAVE);
+//  s += " -DMWARP=" + Global::intToString(MWARP);
+//  s += " -DNWARP=" + Global::intToString(NWARP);
+//  s += " -DVWM=" + Global::intToString(VWM);
+//  s += " -DVWN=" + Global::intToString(VWN);
+//  s += " -DSA=" + Global::intToString(SA);
+//  s += " -DSB=" + Global::intToString(SB);
+//  return s;
+//}
+//void OpenCLParams::HGemmWmmaParams::fillFromDesc(const string& fileName, const string& desc) {
+//  map<string,int> kvs = readDescKeyValues(fileName, desc);
+//  MWG = getInt(kvs,"MWG",MWG);
+//  NWG = getInt(kvs,"NWG",NWG);
+//  KWG = getInt(kvs,"KWG",KWG);
+//  MWAVE = getInt(kvs,"MWAVE",MWAVE);
+//  NWAVE = getInt(kvs,"NWAVE",NWAVE);
+//  MWARP = getInt(kvs,"MWARP",MWARP);
+//  NWARP = getInt(kvs,"NWARP",NWARP);
+//  VWM = getInt(kvs,"VWM",VWM);
+//  VWN = getInt(kvs,"VWN",VWN);
+//  SA = getInt(kvs,"SA",SA);
+//  SB = getInt(kvs,"SB",SB);
+//}
+//bool OpenCLParams::HGemmWmmaParams::isValid() const {
+//  if(MWG <= 0) return false;
+//  if(NWG <= 0) return false;
+//  if(KWG <= 0) return false;
+//  if(MWAVE <= 0) return false;
+//  if(NWAVE <= 0) return false;
+//  if(MWARP <= 0) return false;
+//  if(NWARP <= 0) return false;
+//  if(VWM <= 0) return false;
+//  if(VWN <= 0) return false;
+//  if(SA < 0 || SA > 1) return false;
+//  if(SB < 0 || SB > 1) return false;
+//  if(SA == 0 && VWM != 2) return false;
+//  if(SB == 0 && VWN != 2) return false;
 
-  if(!isMultipleOf(MWG,VWM)) return false;
-  if(!isMultipleOf(NWG,VWN)) return false;
-  if(!isMultipleOf(MWG,MWAVE)) return false;
-  if(!isMultipleOf(NWG,NWAVE)) return false;
-  if(!isMultipleOf(MWAVE,MWARP)) return false;
-  if(!isMultipleOf(NWAVE,NWARP)) return false;
-  if(!isMultipleOf(KWG,16)) return false;
-  if(!((MWARP == 8 && NWARP == 32) || (MWARP == 16 && NWARP == 16) || (MWARP == 32 && NWARP == 8))) return false;
+//  if(!isMultipleOf(MWG,VWM)) return false;
+//  if(!isMultipleOf(NWG,VWN)) return false;
+//  if(!isMultipleOf(MWG,MWAVE)) return false;
+//  if(!isMultipleOf(NWG,NWAVE)) return false;
+//  if(!isMultipleOf(MWAVE,MWARP)) return false;
+//  if(!isMultipleOf(NWAVE,NWARP)) return false;
+//  if(!isMultipleOf(KWG,16)) return false;
+//  if(!((MWARP == 8 && NWARP == 32) || (MWARP == 16 && NWARP == 16) || (MWARP == 32 && NWARP == 8))) return false;
 
-  const int WARP_SIZE = 32;
-  if(MWAVE/MWARP * WARP_SIZE * NWAVE/NWARP > 1024) return false;
-  return true;
-}
+//  const int WARP_SIZE = 32;
+//  if(MWAVE/MWARP * WARP_SIZE * NWAVE/NWARP > 1024) return false;
+//  return true;
+//}
 
-bool OpenCLParams::HGemmWmmaParams::isSimple() const {
-  if(MWAVE != MWARP && MWAVE == MWG) return false;
-  if(NWAVE != NWARP && NWAVE == NWG) return false;
-  if(SA != SB) return false;
-  if(VWM != VWN) return false;
-  if(MWG != NWG) return false;
-  return true;
-}
+//bool OpenCLParams::HGemmWmmaParams::isSimple() const {
+//  if(MWAVE != MWARP && MWAVE == MWG) return false;
+//  if(NWAVE != NWARP && NWAVE == NWG) return false;
+//  if(SA != SB) return false;
+//  if(VWM != VWN) return false;
+//  if(MWG != NWG) return false;
+//  return true;
+//}
 
-int OpenCLParams::HGemmWmmaNCHWParams::getRequiredCDivisor() const {
-  // Optimized hgemmWmmaNCHW only supports channel counts that are multiples of 32.
-  return 32;
-}
+//int OpenCLParams::HGemmWmmaNCHWParams::getRequiredCDivisor() const {
+//  // Optimized hgemmWmmaNCHW only supports channel counts that are multiples of 32.
+//  return 32;
+//}
 
-string OpenCLParams::HGemmWmmaNCHWParams::desc() const {
-  string s;
-  s += "MWG=" + Global::intToString(MWG);
-  s += " NWG=" + Global::intToString(NWG);
-  s += " KWG=" + Global::intToString(KWG);
-  s += " MWAVE=" + Global::intToString(MWAVE);
-  s += " NWAVE=" + Global::intToString(NWAVE);
-  s += " MWARP=" + Global::intToString(MWARP);
-  s += " NWARP=" + Global::intToString(NWARP);
-  s += " VWM=" + Global::intToString(VWM);
-  s += " VWN=" + Global::intToString(VWN);
-  s += " SB=" + Global::intToString(SB);
-  s += " PAD_ELTS_PER_THREAD=" + Global::intToString(PAD_ELTS_PER_THREAD);
-  s += " PAD_ROWS_PER_THREAD=" + Global::intToString(PAD_ROWS_PER_THREAD);
-  return s;
-}
-string OpenCLParams::HGemmWmmaNCHWParams::compileOptions() const {
-  string s;
-  s += "-DMWG=" + Global::intToString(MWG);
-  s += " -DNWG=" + Global::intToString(NWG);
-  s += " -DKWG=" + Global::intToString(KWG);
-  s += " -DMWAVE=" + Global::intToString(MWAVE);
-  s += " -DNWAVE=" + Global::intToString(NWAVE);
-  s += " -DMWARP=" + Global::intToString(MWARP);
-  s += " -DNWARP=" + Global::intToString(NWARP);
-  s += " -DVWM=" + Global::intToString(VWM);
-  s += " -DVWN=" + Global::intToString(VWN);
-  s += " -DSB=" + Global::intToString(SB);
-  s += " -DELTS_PER_THREAD=" + Global::intToString(PAD_ELTS_PER_THREAD);
-  s += " -DROWS_PER_THREAD=" + Global::intToString(PAD_ROWS_PER_THREAD);
-  return s;
-}
-string OpenCLParams::HGemmWmmaNCHWParams::padDesc() const {
-  string s;
-  s += "PAD_ELTS_PER_THREAD=" + Global::intToString(PAD_ELTS_PER_THREAD);
-  s += " PAD_ROWS_PER_THREAD=" + Global::intToString(PAD_ROWS_PER_THREAD);
-  return s;
-}
-string OpenCLParams::HGemmWmmaNCHWParams::padCompileOptions() const {
-  string s;
-  s += "-DELTS_PER_THREAD=" + Global::intToString(PAD_ELTS_PER_THREAD);
-  s += " -DROWS_PER_THREAD=" + Global::intToString(PAD_ROWS_PER_THREAD);
-  return s;
-}
-void OpenCLParams::HGemmWmmaNCHWParams::fillFromDesc(const string& fileName, const string& desc) {
-  map<string,int> kvs = readDescKeyValues(fileName, desc);
-  MWG = getInt(kvs,"MWG",MWG);
-  NWG = getInt(kvs,"NWG",NWG);
-  KWG = getInt(kvs,"KWG",KWG);
-  MWAVE = getInt(kvs,"MWAVE",MWAVE);
-  NWAVE = getInt(kvs,"NWAVE",NWAVE);
-  MWARP = getInt(kvs,"MWARP",MWARP);
-  NWARP = getInt(kvs,"NWARP",NWARP);
-  VWM = getInt(kvs,"VWM",VWM);
-  VWN = getInt(kvs,"VWN",VWN);
-  SB = getInt(kvs,"SB",SB);
-  PAD_ELTS_PER_THREAD = getInt(kvs,"PAD_ELTS_PER_THREAD",PAD_ELTS_PER_THREAD);
-  PAD_ROWS_PER_THREAD = getInt(kvs,"PAD_ROWS_PER_THREAD",PAD_ROWS_PER_THREAD);
-}
-bool OpenCLParams::HGemmWmmaNCHWParams::isValid() const {
-  if(MWG <= 0) return false;
-  if(NWG <= 0) return false;
-  if(KWG <= 0) return false;
-  if(MWAVE <= 0) return false;
-  if(NWAVE <= 0) return false;
-  if(MWARP <= 0) return false;
-  if(NWARP <= 0) return false;
-  if(VWM <= 0) return false;
-  if(VWN <= 0) return false;
-  if(SB < 0 || SB > 1) return false;
-  if(SB == 0 && VWN != 2) return false;
-  if(PAD_ELTS_PER_THREAD <= 0) return false;
-  if(PAD_ROWS_PER_THREAD <= 0) return false;
+//string OpenCLParams::HGemmWmmaNCHWParams::desc() const {
+//  string s;
+//  s += "MWG=" + Global::intToString(MWG);
+//  s += " NWG=" + Global::intToString(NWG);
+//  s += " KWG=" + Global::intToString(KWG);
+//  s += " MWAVE=" + Global::intToString(MWAVE);
+//  s += " NWAVE=" + Global::intToString(NWAVE);
+//  s += " MWARP=" + Global::intToString(MWARP);
+//  s += " NWARP=" + Global::intToString(NWARP);
+//  s += " VWM=" + Global::intToString(VWM);
+//  s += " VWN=" + Global::intToString(VWN);
+//  s += " SB=" + Global::intToString(SB);
+//  s += " PAD_ELTS_PER_THREAD=" + Global::intToString(PAD_ELTS_PER_THREAD);
+//  s += " PAD_ROWS_PER_THREAD=" + Global::intToString(PAD_ROWS_PER_THREAD);
+//  return s;
+//}
+//string OpenCLParams::HGemmWmmaNCHWParams::compileOptions() const {
+//  string s;
+//  s += "-DMWG=" + Global::intToString(MWG);
+//  s += " -DNWG=" + Global::intToString(NWG);
+//  s += " -DKWG=" + Global::intToString(KWG);
+//  s += " -DMWAVE=" + Global::intToString(MWAVE);
+//  s += " -DNWAVE=" + Global::intToString(NWAVE);
+//  s += " -DMWARP=" + Global::intToString(MWARP);
+//  s += " -DNWARP=" + Global::intToString(NWARP);
+//  s += " -DVWM=" + Global::intToString(VWM);
+//  s += " -DVWN=" + Global::intToString(VWN);
+//  s += " -DSB=" + Global::intToString(SB);
+//  s += " -DELTS_PER_THREAD=" + Global::intToString(PAD_ELTS_PER_THREAD);
+//  s += " -DROWS_PER_THREAD=" + Global::intToString(PAD_ROWS_PER_THREAD);
+//  return s;
+//}
+//string OpenCLParams::HGemmWmmaNCHWParams::padDesc() const {
+//  string s;
+//  s += "PAD_ELTS_PER_THREAD=" + Global::intToString(PAD_ELTS_PER_THREAD);
+//  s += " PAD_ROWS_PER_THREAD=" + Global::intToString(PAD_ROWS_PER_THREAD);
+//  return s;
+//}
+//string OpenCLParams::HGemmWmmaNCHWParams::padCompileOptions() const {
+//  string s;
+//  s += "-DELTS_PER_THREAD=" + Global::intToString(PAD_ELTS_PER_THREAD);
+//  s += " -DROWS_PER_THREAD=" + Global::intToString(PAD_ROWS_PER_THREAD);
+//  return s;
+//}
+//void OpenCLParams::HGemmWmmaNCHWParams::fillFromDesc(const string& fileName, const string& desc) {
+//  map<string,int> kvs = readDescKeyValues(fileName, desc);
+//  MWG = getInt(kvs,"MWG",MWG);
+//  NWG = getInt(kvs,"NWG",NWG);
+//  KWG = getInt(kvs,"KWG",KWG);
+//  MWAVE = getInt(kvs,"MWAVE",MWAVE);
+//  NWAVE = getInt(kvs,"NWAVE",NWAVE);
+//  MWARP = getInt(kvs,"MWARP",MWARP);
+//  NWARP = getInt(kvs,"NWARP",NWARP);
+//  VWM = getInt(kvs,"VWM",VWM);
+//  VWN = getInt(kvs,"VWN",VWN);
+//  SB = getInt(kvs,"SB",SB);
+//  PAD_ELTS_PER_THREAD = getInt(kvs,"PAD_ELTS_PER_THREAD",PAD_ELTS_PER_THREAD);
+//  PAD_ROWS_PER_THREAD = getInt(kvs,"PAD_ROWS_PER_THREAD",PAD_ROWS_PER_THREAD);
+//}
+//bool OpenCLParams::HGemmWmmaNCHWParams::isValid() const {
+//  if(MWG <= 0) return false;
+//  if(NWG <= 0) return false;
+//  if(KWG <= 0) return false;
+//  if(MWAVE <= 0) return false;
+//  if(NWAVE <= 0) return false;
+//  if(MWARP <= 0) return false;
+//  if(NWARP <= 0) return false;
+//  if(VWM <= 0) return false;
+//  if(VWN <= 0) return false;
+//  if(SB < 0 || SB > 1) return false;
+//  if(SB == 0 && VWN != 2) return false;
+//  if(PAD_ELTS_PER_THREAD <= 0) return false;
+//  if(PAD_ROWS_PER_THREAD <= 0) return false;
 
-  if(!isMultipleOf(MWG,VWM)) return false;
-  if(!isMultipleOf(NWG,VWN)) return false;
-  if(!isMultipleOf(MWG,MWAVE)) return false;
-  if(!isMultipleOf(NWG,NWAVE)) return false;
-  if(!isMultipleOf(MWAVE,MWARP)) return false;
-  if(!isMultipleOf(NWAVE,NWARP)) return false;
-  if(!isMultipleOf(KWG,16)) return false;
-  if(!isMultipleOf(getRequiredCDivisor(),NWG)) return false;
-  if(!isMultipleOf(getRequiredCDivisor(),KWG)) return false;
-  if(MWARP > MAX_MWARP) return false;
-  if(!((MWARP == 8 && NWARP == 32) || (MWARP == 16 && NWARP == 16))) return false;
+//  if(!isMultipleOf(MWG,VWM)) return false;
+//  if(!isMultipleOf(NWG,VWN)) return false;
+//  if(!isMultipleOf(MWG,MWAVE)) return false;
+//  if(!isMultipleOf(NWG,NWAVE)) return false;
+//  if(!isMultipleOf(MWAVE,MWARP)) return false;
+//  if(!isMultipleOf(NWAVE,NWARP)) return false;
+//  if(!isMultipleOf(KWG,16)) return false;
+//  if(!isMultipleOf(getRequiredCDivisor(),NWG)) return false;
+//  if(!isMultipleOf(getRequiredCDivisor(),KWG)) return false;
+//  if(MWARP > MAX_MWARP) return false;
+//  if(!((MWARP == 8 && NWARP == 32) || (MWARP == 16 && NWARP == 16))) return false;
 
-  const int WARP_SIZE = 32;
-  if(MWAVE/MWARP * WARP_SIZE * NWAVE/NWARP > 1024) return false;
-  return true;
-}
+//  const int WARP_SIZE = 32;
+//  if(MWAVE/MWARP * WARP_SIZE * NWAVE/NWARP > 1024) return false;
+//  return true;
+//}
 
-bool OpenCLParams::HGemmWmmaNCHWParams::isSimple() const {
-  if(MWAVE != MWARP && MWAVE == MWG) return false;
-  if(NWAVE != NWARP && NWAVE == NWG) return false;
-  if(MWG != NWG) return false;
-  return true;
-}
+//bool OpenCLParams::HGemmWmmaNCHWParams::isSimple() const {
+//  if(MWAVE != MWARP && MWAVE == MWG) return false;
+//  if(NWAVE != NWARP && NWAVE == NWG) return false;
+//  if(MWG != NWG) return false;
+//  return true;
+//}
 
 string OpenCLParams::Conv3x3Params::desc() const {
   string s;
@@ -708,8 +709,7 @@ bool OpenCLTuneParams::isValid() const {
   if(!xGemmDirect.isValid()) return false;
   if(!xGemm.isValid()) return false;
   if(!xGemm16.isValid()) return false;
-  if(!hGemmWmma.isValid()) return false;
-  if(!hGemmWmmaNCHW.isValid()) return false;
+  // [patch] WMMA validity checks removed.
   if(!conv3x3.isValid()) return false;
   if(!conv5x5.isValid()) return false;
   if(!gPool.isValid()) return false;
@@ -738,27 +738,21 @@ bool OpenCLTuneParams::operator==(const OpenCLTuneParams& other) const {
 }
 
 int OpenCLTuneParams::getXGemmMPaddingMult(bool usingFP16Compute, bool usingFP16TensorCores) const {
-  if(usingFP16TensorCores) {
-    return hGemmWmma.MWG;
-  }
+  // [patch] WMMA M-padding branch removed.
   if(usingFP16Compute) {
     return xGemm16.MWG;
   }
   return xGemm.MWG;
 }
 int OpenCLTuneParams::getXGemmNPaddingMult(bool usingFP16Compute, bool usingFP16TensorCores) const {
-  if(usingFP16TensorCores) {
-    return hGemmWmma.NWG;
-  }
+  // [patch] WMMA N-padding branch removed.
   if(usingFP16Compute) {
     return xGemm16.NWG;
   }
   return xGemm.NWG;
 }
 int OpenCLTuneParams::getXGemmKPaddingMult(bool usingFP16Compute, bool usingFP16TensorCores) const {
-  if(usingFP16TensorCores) {
-    return hGemmWmma.KWG;
-  }
+  // [patch] WMMA K-padding branch removed.
   if(usingFP16Compute) {
     return xGemm16.KWG;
   }
@@ -766,10 +760,7 @@ int OpenCLTuneParams::getXGemmKPaddingMult(bool usingFP16Compute, bool usingFP16
 }
 
 int OpenCLTuneParams::getPaddedNNXYLen(int nnXLen, int nnYLen, bool usingFP16TensorCoresFor1x1) const {
-  if(usingFP16TensorCoresFor1x1) {
-    int spatialAlignment = std::max(16, (int)hGemmWmmaNCHW.MWARP);
-    return roundUpToMultipleInt(nnXLen * nnYLen, spatialAlignment);
-  }
+  // [patch] WMMA-1x1 spatial alignment removed; no padding needed.
   return nnXLen * nnYLen;
 }
 
@@ -802,10 +793,11 @@ void OpenCLTuneParams::save(const string& filename, const OpenCLTuneParams& conf
   out << config.xGemm.desc() << "\n";
   out << "#xGemm16" << "\n";
   out << config.xGemm16.desc() << "\n";
+  // [patch] WMMA sections written as placeholders to keep the tune-file line format stable.
   out << "#hGemmWmma" << "\n";
-  out << config.hGemmWmma.desc() << "\n";
+  out << "REMOVED=1" << "\n";
   out << "#hGemmWmmaNCHW" << "\n";
-  out << config.hGemmWmmaNCHW.desc() << "\n";
+  out << "REMOVED=1" << "\n";
   out << "#conv3x3" << "\n";
   out << config.conv3x3.desc() << "\n";
   out << "#conv5x5" << "\n";
@@ -856,8 +848,7 @@ OpenCLTuneParams OpenCLTuneParams::load(const string& filename) {
   config.xGemmDirect.fillFromDesc(filename,filteredLines[9]);
   config.xGemm.fillFromDesc(filename,filteredLines[10]);
   config.xGemm16.fillFromDesc(filename,filteredLines[11]);
-  config.hGemmWmma.fillFromDesc(filename,filteredLines[12]);
-  config.hGemmWmmaNCHW.fillFromDesc(filename,filteredLines[13]);
+  // [patch] WMMA sections ignored when loading tune files.
   config.conv3x3.fillFromDesc(filename,filteredLines[14]);
   config.conv5x5.fillFromDesc(filename,filteredLines[15]);
   config.gPool.fillFromDesc(filename,filteredLines[16]);
@@ -2063,409 +2054,411 @@ static bool tuneXGemm16(
 }
 
 
-static bool tuneHGemmWmma(
-  OpenCLTuneParams currentConfig,
-  const OpenCLTuneParams& untunedConfig,
-  const cl_context& context,
-  cl_command_queue& commandQueue,
-  const vector<cl_device_id>& deviceIdsToUse,
-  int batchSize,
-  int nnXLen,
-  int nnYLen,
-  const OpenCLTuner::ModelInfoForTuning& modelInfo,
-  bool full,
-  ostream& out,
-  bool verboseErrors,
-  bool verboseTuner,
-  OpenCLTuneParams& tunedConfig,
-  double& bestKernelsPerSecond
-) {
-  out << "------------------------------------------------------" << endl;
-  out << "Tuning hGemmWmma for convolutions" << endl;
+// [patch] B5 static bool tuneHGemmWmma(: commented out:
+//static bool tuneHGemmWmma(
+//  OpenCLTuneParams currentConfig,
+//  const OpenCLTuneParams& untunedConfig,
+//  const cl_context& context,
+//  cl_command_queue& commandQueue,
+//  const vector<cl_device_id>& deviceIdsToUse,
+//  int batchSize,
+//  int nnXLen,
+//  int nnYLen,
+//  const OpenCLTuner::ModelInfoForTuning& modelInfo,
+//  bool full,
+//  ostream& out,
+//  bool verboseErrors,
+//  bool verboseTuner,
+//  OpenCLTuneParams& tunedConfig,
+//  double& bestKernelsPerSecond
+//) {
+//  out << "------------------------------------------------------" << endl;
+//  out << "Tuning hGemmWmma for convolutions" << endl;
 
-  vector<OpenCLTuneParams> configs;
-  configs.push_back(currentConfig);
-  if(full) {
-    addConfigs(configs,SETTER(hGemmWmma.MWG),{16,32,64,128});
-    addConfigs(configs,SETTER(hGemmWmma.NWG),{16,32,64,128});
-    addConfigs(configs,SETTER(hGemmWmma.KWG),{16,32,64});
-    addConfigs(configs,SETTER(hGemmWmma.MWAVE),{8,16,32,64});
-    addConfigs(configs,SETTER(hGemmWmma.NWAVE),{8,16,32,64});
-    addConfigs(configs,SETTER(hGemmWmma.MWARP),{8,16,32});
-    addConfigs(configs,SETTER(hGemmWmma.NWARP),{8,16,32});
-    addConfigs(configs,SETTER(hGemmWmma.VWM),{2,4,8});
-    addConfigs(configs,SETTER(hGemmWmma.VWN),{2,4,8});
-    addConfigs(configs,SETTER(hGemmWmma.SA),{0,1});
-    addConfigs(configs,SETTER(hGemmWmma.SB),{0,1});
-    filterConfigs(configs,ISVALID(hGemmWmma));
-  }
-  else {
-    addConfigs(configs,SETTER(hGemmWmma.MWG),{16,32,64});
-    addConfigs(configs,SETTER(hGemmWmma.NWG),{16,32,64});
-    addConfigs(configs,SETTER(hGemmWmma.KWG),{16,32,64});
-    addConfigs(configs,SETTER(hGemmWmma.MWAVE),{8,16,32,64});
-    addConfigs(configs,SETTER(hGemmWmma.NWAVE),{8,16,32,64});
-    addConfigs(configs,SETTER(hGemmWmma.MWARP),{8,16,32});
-    addConfigs(configs,SETTER(hGemmWmma.NWARP),{8,16,32});
-    addConfigs(configs,SETTER(hGemmWmma.VWM),{2,4});
-    addConfigs(configs,SETTER(hGemmWmma.VWN),{2,4});
-    addConfigs(configs,SETTER(hGemmWmma.SA),{0,1});
-    addConfigs(configs,SETTER(hGemmWmma.SB),{0,1});
-    filterConfigs(configs,ISVALID(hGemmWmma));
-    filterConfigs(configs,ISSIMPLE(hGemmWmma));
-  }
+//  vector<OpenCLTuneParams> configs;
+//  configs.push_back(currentConfig);
+//  if(full) {
+//    addConfigs(configs,SETTER(hGemmWmma.MWG),{16,32,64,128});
+//    addConfigs(configs,SETTER(hGemmWmma.NWG),{16,32,64,128});
+//    addConfigs(configs,SETTER(hGemmWmma.KWG),{16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmma.MWAVE),{8,16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmma.NWAVE),{8,16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmma.MWARP),{8,16,32});
+//    addConfigs(configs,SETTER(hGemmWmma.NWARP),{8,16,32});
+//    addConfigs(configs,SETTER(hGemmWmma.VWM),{2,4,8});
+//    addConfigs(configs,SETTER(hGemmWmma.VWN),{2,4,8});
+//    addConfigs(configs,SETTER(hGemmWmma.SA),{0,1});
+//    addConfigs(configs,SETTER(hGemmWmma.SB),{0,1});
+//    filterConfigs(configs,ISVALID(hGemmWmma));
+//  }
+//  else {
+//    addConfigs(configs,SETTER(hGemmWmma.MWG),{16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmma.NWG),{16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmma.KWG),{16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmma.MWAVE),{8,16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmma.NWAVE),{8,16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmma.MWARP),{8,16,32});
+//    addConfigs(configs,SETTER(hGemmWmma.NWARP),{8,16,32});
+//    addConfigs(configs,SETTER(hGemmWmma.VWM),{2,4});
+//    addConfigs(configs,SETTER(hGemmWmma.VWN),{2,4});
+//    addConfigs(configs,SETTER(hGemmWmma.SA),{0,1});
+//    addConfigs(configs,SETTER(hGemmWmma.SB),{0,1});
+//    filterConfigs(configs,ISVALID(hGemmWmma));
+//    filterConfigs(configs,ISSIMPLE(hGemmWmma));
+//  }
 
-  shuffleConfigs(configs);
+//  shuffleConfigs(configs);
 
-  OpenCLTuneParams referenceConfig = currentConfig;
-  referenceConfig.hGemmWmma.MWG = untunedConfig.hGemmWmma.MWG;
-  referenceConfig.hGemmWmma.NWG = untunedConfig.hGemmWmma.NWG;
-  referenceConfig.hGemmWmma.KWG = untunedConfig.hGemmWmma.KWG;
-  referenceConfig.hGemmWmma.MWAVE = untunedConfig.hGemmWmma.MWAVE;
-  referenceConfig.hGemmWmma.NWAVE = untunedConfig.hGemmWmma.NWAVE;
-  referenceConfig.hGemmWmma.MWARP = untunedConfig.hGemmWmma.MWARP;
-  referenceConfig.hGemmWmma.NWARP = untunedConfig.hGemmWmma.NWARP;
-  referenceConfig.hGemmWmma.VWM = untunedConfig.hGemmWmma.VWM;
-  referenceConfig.hGemmWmma.VWN = untunedConfig.hGemmWmma.VWN;
-  referenceConfig.hGemmWmma.SA = untunedConfig.hGemmWmma.SA;
-  referenceConfig.hGemmWmma.SB = untunedConfig.hGemmWmma.SB;
+//  OpenCLTuneParams referenceConfig = currentConfig;
+//  referenceConfig.hGemmWmma.MWG = untunedConfig.hGemmWmma.MWG;
+//  referenceConfig.hGemmWmma.NWG = untunedConfig.hGemmWmma.NWG;
+//  referenceConfig.hGemmWmma.KWG = untunedConfig.hGemmWmma.KWG;
+//  referenceConfig.hGemmWmma.MWAVE = untunedConfig.hGemmWmma.MWAVE;
+//  referenceConfig.hGemmWmma.NWAVE = untunedConfig.hGemmWmma.NWAVE;
+//  referenceConfig.hGemmWmma.MWARP = untunedConfig.hGemmWmma.MWARP;
+//  referenceConfig.hGemmWmma.NWARP = untunedConfig.hGemmWmma.NWARP;
+//  referenceConfig.hGemmWmma.VWM = untunedConfig.hGemmWmma.VWM;
+//  referenceConfig.hGemmWmma.VWN = untunedConfig.hGemmWmma.VWN;
+//  referenceConfig.hGemmWmma.SA = untunedConfig.hGemmWmma.SA;
+//  referenceConfig.hGemmWmma.SB = untunedConfig.hGemmWmma.SB;
 
-  configs.insert(configs.begin(),currentConfig);
+//  configs.insert(configs.begin(),currentConfig);
 
-  auto getDesc = [](const OpenCLTuneParams& cfg) { return cfg.hGemmWmma.desc(); };
+//  auto getDesc = [](const OpenCLTuneParams& cfg) { return cfg.hGemmWmma.desc(); };
 
-  auto test = [&](const OpenCLTuneParams& cfg, vector<float>& ret, bool computeOnCPU) {
-    OpenCLTuneAccums accums;
+//  auto test = [&](const OpenCLTuneParams& cfg, vector<float>& ret, bool computeOnCPU) {
+//    OpenCLTuneAccums accums;
 
-    cl_int err;
-    cl_program program;
-    string compileError;
-    bool compileSuc = tryCompileProgram(
-      "hgemmWmmaProgram", context, deviceIdsToUse, OpenCLKernels::hgemmWmma,
-      cfg.hGemmWmma.compileOptions() + OpenCLKernels::fp16StorageDefine,
-      program, compileError
-    );
-    if(!compileSuc) { accums.bad = true; accums.detailedErrorMessage = compileError; accums.badErr = CL_BUILD_PROGRAM_FAILURE; return accums; }
-    cl_kernel kernel = clCreateKernel(program, "hgemmWmmaBatched", &err);
-    if(err != 0) { accums.bad = true; accums.badErr = err; return accums; }
+//    cl_int err;
+//    cl_program program;
+//    string compileError;
+//    bool compileSuc = tryCompileProgram(
+//      "hgemmWmmaProgram", context, deviceIdsToUse, OpenCLKernels::hgemmWmma,
+//      cfg.hGemmWmma.compileOptions() + OpenCLKernels::fp16StorageDefine,
+//      program, compileError
+//    );
+//    if(!compileSuc) { accums.bad = true; accums.detailedErrorMessage = compileError; accums.badErr = CL_BUILD_PROGRAM_FAILURE; return accums; }
+//    cl_kernel kernel = clCreateKernel(program, "hgemmWmmaBatched", &err);
+//    if(err != 0) { accums.bad = true; accums.badErr = err; return accums; }
 
-    int numTilesX = (nnXLen + cfg.conv3x3.OUTTILE_XSIZE - 1) / cfg.conv3x3.OUTTILE_XSIZE;
-    int numTilesY = (nnYLen + cfg.conv3x3.OUTTILE_YSIZE - 1) / cfg.conv3x3.OUTTILE_YSIZE;
-    int numTilesTotal = batchSize * numTilesX * numTilesY;
+//    int numTilesX = (nnXLen + cfg.conv3x3.OUTTILE_XSIZE - 1) / cfg.conv3x3.OUTTILE_XSIZE;
+//    int numTilesY = (nnYLen + cfg.conv3x3.OUTTILE_YSIZE - 1) / cfg.conv3x3.OUTTILE_YSIZE;
+//    int numTilesTotal = batchSize * numTilesX * numTilesY;
 
-    int inTileXSize = cfg.conv3x3.INTILE_XSIZE;
-    int inTileYSize = cfg.conv3x3.INTILE_YSIZE;
-    int inTileXYSize = inTileXSize * inTileYSize;
+//    int inTileXSize = cfg.conv3x3.INTILE_XSIZE;
+//    int inTileYSize = cfg.conv3x3.INTILE_YSIZE;
+//    int inTileXYSize = inTileXSize * inTileYSize;
 
-    bool includeTransformerCases = false; // hGemmWmma batched is for 3x3 convs
-    vector<GemmTuneCase> tuneCases = getGemmTuneCases(modelInfo, includeTransformerCases, /*use3x3=*/true);
-    int maxChannels = getMaxChannelsFromTuneCases(tuneCases);
+//    bool includeTransformerCases = false; // hGemmWmma batched is for 3x3 convs
+//    vector<GemmTuneCase> tuneCases = getGemmTuneCases(modelInfo, includeTransformerCases, /*use3x3=*/true);
+//    int maxChannels = getMaxChannelsFromTuneCases(tuneCases);
 
-    int numTilesTotalPadded = roundUpToMultipleInt(numTilesTotal,cfg.hGemmWmma.MWG);
-    int maxOutChannelsPadded = roundUpToMultipleInt(maxChannels,cfg.hGemmWmma.NWG);
-    int maxInChannelsPadded = roundUpToMultipleInt(maxChannels,cfg.hGemmWmma.KWG);
+//    int numTilesTotalPadded = roundUpToMultipleInt(numTilesTotal,cfg.hGemmWmma.MWG);
+//    int maxOutChannelsPadded = roundUpToMultipleInt(maxChannels,cfg.hGemmWmma.NWG);
+//    int maxInChannelsPadded = roundUpToMultipleInt(maxChannels,cfg.hGemmWmma.KWG);
 
-    int outputNumFloatsUpperBound = numTilesTotalPadded * maxOutChannelsPadded * inTileXYSize;
-    vector<float> inputVec;
-    vector<float> filterVec;
-    // Input and filter are unstructured (i.e. shapeless), they're simply filled with as much data as the largest rep
-    // could need and different reps may slice them differently.
-    cl_mem input = randomReadOnly3dPaddedBufferHalf(
-      "tuneHGemmWmma3x3Input", context, inTileXYSize, maxChannels, maxInChannelsPadded, numTilesTotal, numTilesTotalPadded, 1.0, inputVec);
-    cl_mem filter = randomReadOnly3dPaddedBufferHalf(
-      "tuneHGemmWmma3x3Filter", context, inTileXYSize, maxChannels, maxInChannelsPadded, maxChannels, maxOutChannelsPadded, 1.0 / sqrt(maxChannels * 3 * 3), filterVec);
-    cl_mem output = createReadWriteBufferHalfZeros(context, outputNumFloatsUpperBound);
-    const int numToRecord = (int)tuneCases.size();
-    const int reps = numToRecord * 3;
-    ret.clear();
-    ret.resize(outputNumFloatsUpperBound*numToRecord, 0.0f);
-    float* retBase = ret.data();
-    for(int i = 0; i<reps; i++) {
-      const GemmTuneCase& tc = tuneCases[i % numToRecord];
-      int inChannels = tc.inChannels;
-      int outChannels = tc.outChannels;
-      double weight = tc.weight;
+//    int outputNumFloatsUpperBound = numTilesTotalPadded * maxOutChannelsPadded * inTileXYSize;
+//    vector<float> inputVec;
+//    vector<float> filterVec;
+//    // Input and filter are unstructured (i.e. shapeless), they're simply filled with as much data as the largest rep
+//    // could need and different reps may slice them differently.
+//    cl_mem input = randomReadOnly3dPaddedBufferHalf(
+//      "tuneHGemmWmma3x3Input", context, inTileXYSize, maxChannels, maxInChannelsPadded, numTilesTotal, numTilesTotalPadded, 1.0, inputVec);
+//    cl_mem filter = randomReadOnly3dPaddedBufferHalf(
+//      "tuneHGemmWmma3x3Filter", context, inTileXYSize, maxChannels, maxInChannelsPadded, maxChannels, maxOutChannelsPadded, 1.0 / sqrt(maxChannels * 3 * 3), filterVec);
+//    cl_mem output = createReadWriteBufferHalfZeros(context, outputNumFloatsUpperBound);
+//    const int numToRecord = (int)tuneCases.size();
+//    const int reps = numToRecord * 3;
+//    ret.clear();
+//    ret.resize(outputNumFloatsUpperBound*numToRecord, 0.0f);
+//    float* retBase = ret.data();
+//    for(int i = 0; i<reps; i++) {
+//      const GemmTuneCase& tc = tuneCases[i % numToRecord];
+//      int inChannels = tc.inChannels;
+//      int outChannels = tc.outChannels;
+//      double weight = tc.weight;
 
-      // From here set up and call kernel consistent with shapes (in Winograd tile space):
-      // Input shape: [inTileXYSize, inChannelsPadded, numTilesTotalPadded]
-      // Filter shape: [inTileXYSize, outChannelsPadded, inChannelsPadded]
-      // Output shape: [inTileXYSize, outChannelsPadded, numTilesTotalPadded]
-      // Batched over the inTileXYSize dimension.
-      int outChannelsPadded = roundUpToMultipleInt(outChannels, cfg.hGemmWmma.NWG);
-      int inChannelsPadded = roundUpToMultipleInt(inChannels, cfg.hGemmWmma.KWG);
+//      // From here set up and call kernel consistent with shapes (in Winograd tile space):
+//      // Input shape: [inTileXYSize, inChannelsPadded, numTilesTotalPadded]
+//      // Filter shape: [inTileXYSize, outChannelsPadded, inChannelsPadded]
+//      // Output shape: [inTileXYSize, outChannelsPadded, numTilesTotalPadded]
+//      // Batched over the inTileXYSize dimension.
+//      int outChannelsPadded = roundUpToMultipleInt(outChannels, cfg.hGemmWmma.NWG);
+//      int inChannelsPadded = roundUpToMultipleInt(inChannels, cfg.hGemmWmma.KWG);
 
-      if(computeOnCPU) {
-        if(i >= numToRecord)
-          continue;
-        // Compute into a temporary padded buffer and then compact out the padding.
-        vector<float> padded(inTileXYSize * outChannelsPadded * numTilesTotalPadded, 0.0f);
-        cpuBatchedMatMul(
-          inputVec,filterVec,padded.data(),inTileXYSize,numTilesTotalPadded,outChannelsPadded,inChannelsPadded,
-          numTilesTotalPadded*inChannelsPadded,outChannelsPadded*inChannelsPadded,numTilesTotalPadded*outChannelsPadded
-        );
-        for(int n = 0; n<inTileXYSize; n++)
-          for(int y = 0; y<outChannels; y++)
-            for(int x = 0; x<numTilesTotal; x++)
-              *(retBase++) = padded[x + numTilesTotalPadded * (y + outChannelsPadded * n)];
-        continue;
-      }
+//      if(computeOnCPU) {
+//        if(i >= numToRecord)
+//          continue;
+//        // Compute into a temporary padded buffer and then compact out the padding.
+//        vector<float> padded(inTileXYSize * outChannelsPadded * numTilesTotalPadded, 0.0f);
+//        cpuBatchedMatMul(
+//          inputVec,filterVec,padded.data(),inTileXYSize,numTilesTotalPadded,outChannelsPadded,inChannelsPadded,
+//          numTilesTotalPadded*inChannelsPadded,outChannelsPadded*inChannelsPadded,numTilesTotalPadded*outChannelsPadded
+//        );
+//        for(int n = 0; n<inTileXYSize; n++)
+//          for(int y = 0; y<outChannels; y++)
+//            for(int x = 0; x<numTilesTotal; x++)
+//              *(retBase++) = padded[x + numTilesTotalPadded * (y + outChannelsPadded * n)];
+//        continue;
+//      }
 
-      cl_event event;
-      err = doBatchedHGemmWmma_KM_KN_NM(
-        kernel,
-        commandQueue,
-        cfg,
-        numTilesTotalPadded, outChannelsPadded, inChannelsPadded,
-        input, filter, output,
-        inTileXYSize,
-        &event
-      );
+//      cl_event event;
+//      err = doBatchedHGemmWmma_KM_KN_NM(
+//        kernel,
+//        commandQueue,
+//        cfg,
+//        numTilesTotalPadded, outChannelsPadded, inChannelsPadded,
+//        input, filter, output,
+//        inTileXYSize,
+//        &event
+//      );
 
-      accums.countResultAndFreeEvent(err,event,weight);
-      if(accums.bad)
-        break; // Kill the loop and return what we have, if things are bad doesn't matter if ret is shorter.
+//      accums.countResultAndFreeEvent(err,event,weight);
+//      if(accums.bad)
+//        break; // Kill the loop and return what we have, if things are bad doesn't matter if ret is shorter.
 
-      if(i < numToRecord) {
-        // Read back the padded output and compact out the padding.
-        vector<float> padded(inTileXYSize * outChannelsPadded * numTilesTotalPadded, 0.0f);
-        blockingReadBufferHalfToFloat(commandQueue, output, inTileXYSize * outChannelsPadded * numTilesTotalPadded, padded.data());
-        for(int n = 0; n<inTileXYSize; n++)
-          for(int y = 0; y<outChannels; y++)
-            for(int x = 0; x<numTilesTotal; x++)
-              *(retBase++) = padded[x + numTilesTotalPadded * (y + outChannelsPadded * n)];
-      }
-    }
+//      if(i < numToRecord) {
+//        // Read back the padded output and compact out the padding.
+//        vector<float> padded(inTileXYSize * outChannelsPadded * numTilesTotalPadded, 0.0f);
+//        blockingReadBufferHalfToFloat(commandQueue, output, inTileXYSize * outChannelsPadded * numTilesTotalPadded, padded.data());
+//        for(int n = 0; n<inTileXYSize; n++)
+//          for(int y = 0; y<outChannels; y++)
+//            for(int x = 0; x<numTilesTotal; x++)
+//              *(retBase++) = padded[x + numTilesTotalPadded * (y + outChannelsPadded * n)];
+//      }
+//    }
 
-    clReleaseMemObject(input);
-    clReleaseMemObject(filter);
-    clReleaseMemObject(output);
+//    clReleaseMemObject(input);
+//    clReleaseMemObject(filter);
+//    clReleaseMemObject(output);
 
-    clReleaseKernel(kernel);
-    clReleaseProgram(program);
+//    clReleaseKernel(kernel);
+//    clReleaseProgram(program);
 
-    size_t finalRetSize = retBase - ret.data();
-    ret.resize(finalRetSize);
+//    size_t finalRetSize = retBase - ret.data();
+//    ret.resize(finalRetSize);
 
-    return accums;
-  };
+//    return accums;
+//  };
 
-  bool stopOnReferenceImplFail = true;
-  bestKernelsPerSecond = 0.0;
-  double errorToleranceScale = 0.002;
-  bool suc = testAllConfigs(
-    stopOnReferenceImplFail,
-    configs,
-    currentConfig,
-    referenceConfig,
-    out,
-    verboseErrors,
-    verboseTuner,
-    errorToleranceScale,
-    std::function<string(const OpenCLTuneParams& cfg)>(getDesc),
-    std::function<OpenCLTuneAccums(const OpenCLTuneParams& cfg, vector<float>& ret, bool computeOnCPU)>(test),
-    bestKernelsPerSecond
-  );
-  if(suc) {
-    tunedConfig = currentConfig;
-  }
-  return suc;
-}
+//  bool stopOnReferenceImplFail = true;
+//  bestKernelsPerSecond = 0.0;
+//  double errorToleranceScale = 0.002;
+//  bool suc = testAllConfigs(
+//    stopOnReferenceImplFail,
+//    configs,
+//    currentConfig,
+//    referenceConfig,
+//    out,
+//    verboseErrors,
+//    verboseTuner,
+//    errorToleranceScale,
+//    std::function<string(const OpenCLTuneParams& cfg)>(getDesc),
+//    std::function<OpenCLTuneAccums(const OpenCLTuneParams& cfg, vector<float>& ret, bool computeOnCPU)>(test),
+//    bestKernelsPerSecond
+//  );
+//  if(suc) {
+//    tunedConfig = currentConfig;
+//  }
+//  return suc;
+//}
 
-static bool tuneHGemmWmmaNCHW(
-  OpenCLTuneParams currentConfig,
-  const OpenCLTuneParams& untunedConfig,
-  const cl_context& context,
-  cl_command_queue& commandQueue,
-  const vector<cl_device_id>& deviceIdsToUse,
-  int batchSize,
-  int nnXLen,
-  int nnYLen,
-  const OpenCLTuner::ModelInfoForTuning& modelInfo,
-  bool full,
-  ostream& out,
-  bool verboseErrors,
-  bool verboseTuner,
-  OpenCLTuneParams& tunedConfig,
-  double& bestKernelsPerSecond
-) {
-  out << "------------------------------------------------------" << endl;
-  out << "Tuning hGemmWmmaNCHW for 1x1 convolutions" << endl;
+// [patch] B5 static bool tuneHGemmWmmaNCHW(: commented out:
+//static bool tuneHGemmWmmaNCHW(
+//  OpenCLTuneParams currentConfig,
+//  const OpenCLTuneParams& untunedConfig,
+//  const cl_context& context,
+//  cl_command_queue& commandQueue,
+//  const vector<cl_device_id>& deviceIdsToUse,
+//  int batchSize,
+//  int nnXLen,
+//  int nnYLen,
+//  const OpenCLTuner::ModelInfoForTuning& modelInfo,
+//  bool full,
+//  ostream& out,
+//  bool verboseErrors,
+//  bool verboseTuner,
+//  OpenCLTuneParams& tunedConfig,
+//  double& bestKernelsPerSecond
+//) {
+//  out << "------------------------------------------------------" << endl;
+//  out << "Tuning hGemmWmmaNCHW for 1x1 convolutions" << endl;
 
-  vector<OpenCLTuneParams> configs;
-  configs.push_back(currentConfig);
-  if(full) {
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWG),{16,32,64,128});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWG),{16,32});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.KWG),{16,32,64});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWAVE),{8,16,32,64});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWAVE),{8,16,32});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWARP),{8,16});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWARP),{16,32});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.VWM),{1,2,4,8});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.VWN),{2,4,8});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.SB),{0,1});
-    filterConfigs(configs,ISVALID(hGemmWmmaNCHW));
-  }
-  else {
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWG),{16,32,64});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWG),{16,32});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.KWG),{16,32,64});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWAVE),{8,16,32,64});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWAVE),{8,16,32});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWARP),{8,16});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWARP),{16,32});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.VWM),{1,2,4});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.VWN),{2,4});
-    addConfigs(configs,SETTER(hGemmWmmaNCHW.SB),{0,1});
-    filterConfigs(configs,ISVALID(hGemmWmmaNCHW));
-    filterConfigs(configs,ISSIMPLE(hGemmWmmaNCHW));
-  }
+//  vector<OpenCLTuneParams> configs;
+//  configs.push_back(currentConfig);
+//  if(full) {
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWG),{16,32,64,128});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWG),{16,32});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.KWG),{16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWAVE),{8,16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWAVE),{8,16,32});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWARP),{8,16});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWARP),{16,32});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.VWM),{1,2,4,8});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.VWN),{2,4,8});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.SB),{0,1});
+//    filterConfigs(configs,ISVALID(hGemmWmmaNCHW));
+//  }
+//  else {
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWG),{16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWG),{16,32});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.KWG),{16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWAVE),{8,16,32,64});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWAVE),{8,16,32});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.MWARP),{8,16});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.NWARP),{16,32});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.VWM),{1,2,4});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.VWN),{2,4});
+//    addConfigs(configs,SETTER(hGemmWmmaNCHW.SB),{0,1});
+//    filterConfigs(configs,ISVALID(hGemmWmmaNCHW));
+//    filterConfigs(configs,ISSIMPLE(hGemmWmmaNCHW));
+//  }
 
-  shuffleConfigs(configs);
+//  shuffleConfigs(configs);
 
-  OpenCLTuneParams referenceConfig = currentConfig;
-  referenceConfig.hGemmWmmaNCHW.MWG = untunedConfig.hGemmWmmaNCHW.MWG;
-  referenceConfig.hGemmWmmaNCHW.NWG = untunedConfig.hGemmWmmaNCHW.NWG;
-  referenceConfig.hGemmWmmaNCHW.KWG = untunedConfig.hGemmWmmaNCHW.KWG;
-  referenceConfig.hGemmWmmaNCHW.MWAVE = untunedConfig.hGemmWmmaNCHW.MWAVE;
-  referenceConfig.hGemmWmmaNCHW.NWAVE = untunedConfig.hGemmWmmaNCHW.NWAVE;
-  referenceConfig.hGemmWmmaNCHW.MWARP = untunedConfig.hGemmWmmaNCHW.MWARP;
-  referenceConfig.hGemmWmmaNCHW.NWARP = untunedConfig.hGemmWmmaNCHW.NWARP;
-  referenceConfig.hGemmWmmaNCHW.VWM = untunedConfig.hGemmWmmaNCHW.VWM;
-  referenceConfig.hGemmWmmaNCHW.VWN = untunedConfig.hGemmWmmaNCHW.VWN;
-  referenceConfig.hGemmWmmaNCHW.SB = untunedConfig.hGemmWmmaNCHW.SB;
+//  OpenCLTuneParams referenceConfig = currentConfig;
+//  referenceConfig.hGemmWmmaNCHW.MWG = untunedConfig.hGemmWmmaNCHW.MWG;
+//  referenceConfig.hGemmWmmaNCHW.NWG = untunedConfig.hGemmWmmaNCHW.NWG;
+//  referenceConfig.hGemmWmmaNCHW.KWG = untunedConfig.hGemmWmmaNCHW.KWG;
+//  referenceConfig.hGemmWmmaNCHW.MWAVE = untunedConfig.hGemmWmmaNCHW.MWAVE;
+//  referenceConfig.hGemmWmmaNCHW.NWAVE = untunedConfig.hGemmWmmaNCHW.NWAVE;
+//  referenceConfig.hGemmWmmaNCHW.MWARP = untunedConfig.hGemmWmmaNCHW.MWARP;
+//  referenceConfig.hGemmWmmaNCHW.NWARP = untunedConfig.hGemmWmmaNCHW.NWARP;
+//  referenceConfig.hGemmWmmaNCHW.VWM = untunedConfig.hGemmWmmaNCHW.VWM;
+//  referenceConfig.hGemmWmmaNCHW.VWN = untunedConfig.hGemmWmmaNCHW.VWN;
+//  referenceConfig.hGemmWmmaNCHW.SB = untunedConfig.hGemmWmmaNCHW.SB;
 
-  configs.insert(configs.begin(),currentConfig);
+//  configs.insert(configs.begin(),currentConfig);
 
-  auto getDesc = [](const OpenCLTuneParams& cfg) { return cfg.hGemmWmmaNCHW.desc(); };
+//  auto getDesc = [](const OpenCLTuneParams& cfg) { return cfg.hGemmWmmaNCHW.desc(); };
 
-  auto test = [&](const OpenCLTuneParams& cfg, vector<float>& ret, bool computeOnCPU) {
-    OpenCLTuneAccums accums;
+//  auto test = [&](const OpenCLTuneParams& cfg, vector<float>& ret, bool computeOnCPU) {
+//    OpenCLTuneAccums accums;
 
-    cl_int err;
-    cl_program program;
-    string compileError;
-    bool compileSuc = tryCompileProgram(
-      "hgemmWmmaNCHWProgram", context, deviceIdsToUse, OpenCLKernels::hgemmWmmaNCHW,
-      cfg.hGemmWmmaNCHW.compileOptions() + OpenCLKernels::fp16StorageDefine,
-      program, compileError
-    );
-    if(!compileSuc) { accums.bad = true; accums.detailedErrorMessage = compileError; accums.badErr = CL_BUILD_PROGRAM_FAILURE; return accums; }
-    cl_kernel kernel = clCreateKernel(program, "hgemmWmmaNCHW", &err);
-    if(err != 0) { accums.bad = true; accums.badErr = err; return accums; }
+//    cl_int err;
+//    cl_program program;
+//    string compileError;
+//    bool compileSuc = tryCompileProgram(
+//      "hgemmWmmaNCHWProgram", context, deviceIdsToUse, OpenCLKernels::hgemmWmmaNCHW,
+//      cfg.hGemmWmmaNCHW.compileOptions() + OpenCLKernels::fp16StorageDefine,
+//      program, compileError
+//    );
+//    if(!compileSuc) { accums.bad = true; accums.detailedErrorMessage = compileError; accums.badErr = CL_BUILD_PROGRAM_FAILURE; return accums; }
+//    cl_kernel kernel = clCreateKernel(program, "hgemmWmmaNCHW", &err);
+//    if(err != 0) { accums.bad = true; accums.badErr = err; return accums; }
 
-    bool includeTransformerCases = true; // hGemmWmmaNCHW is used for transformer projections
-    vector<GemmTuneCase> tuneCases = getGemmTuneCases(modelInfo, includeTransformerCases);
-    int maxChannels = roundUpToMultipleInt(getMaxChannelsFromTuneCases(tuneCases), cfg.hGemmWmmaNCHW.getRequiredCDivisor());
+//    bool includeTransformerCases = true; // hGemmWmmaNCHW is used for transformer projections
+//    vector<GemmTuneCase> tuneCases = getGemmTuneCases(modelInfo, includeTransformerCases);
+//    int maxChannels = roundUpToMultipleInt(getMaxChannelsFromTuneCases(tuneCases), cfg.hGemmWmmaNCHW.getRequiredCDivisor());
 
-    // Use paddedNNXYLen matching what the real code does.
-    // Use MAX_MWARP so the buffer works for all MWARP values the tuner will try.
-    int hwSize = roundUpToMultipleInt(nnXLen * nnYLen, std::max(16, OpenCLParams::HGemmWmmaNCHWParams::MAX_MWARP));
-    int outputNumFloatsUpperBound = batchSize * maxChannels * hwSize;
-    vector<float> inputVec;
-    vector<float> filterVec;
-    // Input and filter are unstructured (i.e. shapeless), they're simply filled with as much data as the largest rep
-    // could need and different reps may slice them differently.
-    cl_mem input = randomReadOnly3dPaddedBufferHalf(
-      "tuneHGemmWmma3x3Input", context, batchSize, maxChannels, maxChannels, hwSize, hwSize, 1.0, inputVec);
-    cl_mem filter = randomReadOnly3dPaddedBufferHalf(
-      "tuneHGemmWmma3x3Filter", context, batchSize, maxChannels, maxChannels, maxChannels, maxChannels, 1.0 / sqrt(maxChannels), filterVec);
-    cl_mem output = createReadWriteBufferHalfZeros(context, outputNumFloatsUpperBound);
-    const int numToRecord = (int)tuneCases.size();
-    const int reps = numToRecord * 3;
-    ret.clear();
-    ret.resize(outputNumFloatsUpperBound*numToRecord, 0.0f);
-    float* retBase = ret.data();
-    for(int i = 0; i<reps; i++) {
-      const GemmTuneCase& tc = tuneCases[i % numToRecord];
-      int inChannels = tc.inChannels;
-      int outChannels = tc.outChannels;
-      double weight = tc.weight;
+//    // Use paddedNNXYLen matching what the real code does.
+//    // Use MAX_MWARP so the buffer works for all MWARP values the tuner will try.
+//    int hwSize = roundUpToMultipleInt(nnXLen * nnYLen, std::max(16, OpenCLParams::HGemmWmmaNCHWParams::MAX_MWARP));
+//    int outputNumFloatsUpperBound = batchSize * maxChannels * hwSize;
+//    vector<float> inputVec;
+//    vector<float> filterVec;
+//    // Input and filter are unstructured (i.e. shapeless), they're simply filled with as much data as the largest rep
+//    // could need and different reps may slice them differently.
+//    cl_mem input = randomReadOnly3dPaddedBufferHalf(
+//      "tuneHGemmWmma3x3Input", context, batchSize, maxChannels, maxChannels, hwSize, hwSize, 1.0, inputVec);
+//    cl_mem filter = randomReadOnly3dPaddedBufferHalf(
+//      "tuneHGemmWmma3x3Filter", context, batchSize, maxChannels, maxChannels, maxChannels, maxChannels, 1.0 / sqrt(maxChannels), filterVec);
+//    cl_mem output = createReadWriteBufferHalfZeros(context, outputNumFloatsUpperBound);
+//    const int numToRecord = (int)tuneCases.size();
+//    const int reps = numToRecord * 3;
+//    ret.clear();
+//    ret.resize(outputNumFloatsUpperBound*numToRecord, 0.0f);
+//    float* retBase = ret.data();
+//    for(int i = 0; i<reps; i++) {
+//      const GemmTuneCase& tc = tuneCases[i % numToRecord];
+//      int inChannels = tc.inChannels;
+//      int outChannels = tc.outChannels;
+//      double weight = tc.weight;
 
-      // From here set up and call kernel consistent with shapes:
-      // Input shape: [batchSize, inChannelsPadded, hwSize] where hwSize is already padded
-      // Filter shape: [inChannelsPadded, outChannelsPadded]
-      // Output shape: [batchSize, outChannelsPadded, hwSize]
-      int outChannelsPadded = roundUpToMultipleInt(outChannels, cfg.hGemmWmmaNCHW.getRequiredCDivisor());
-      int inChannelsPadded = roundUpToMultipleInt(inChannels, cfg.hGemmWmmaNCHW.getRequiredCDivisor());
+//      // From here set up and call kernel consistent with shapes:
+//      // Input shape: [batchSize, inChannelsPadded, hwSize] where hwSize is already padded
+//      // Filter shape: [inChannelsPadded, outChannelsPadded]
+//      // Output shape: [batchSize, outChannelsPadded, hwSize]
+//      int outChannelsPadded = roundUpToMultipleInt(outChannels, cfg.hGemmWmmaNCHW.getRequiredCDivisor());
+//      int inChannelsPadded = roundUpToMultipleInt(inChannels, cfg.hGemmWmmaNCHW.getRequiredCDivisor());
 
-      if(computeOnCPU) {
-        if(i >= numToRecord)
-          continue;
-        // Compute into a temporary padded buffer and then compact out the padding.
-        vector<float> padded(batchSize * outChannelsPadded * hwSize, 0.0f);
-        cpuBatchedMatMul(
-          inputVec,filterVec,padded.data(),batchSize,hwSize,outChannelsPadded,inChannelsPadded,
-          hwSize*inChannelsPadded,0,hwSize*outChannelsPadded
-        );
-        for(int n = 0; n<batchSize; n++)
-          for(int y = 0; y<outChannels; y++)
-            for(int x = 0; x<hwSize; x++)
-              *(retBase++) = padded[x + hwSize * (y + outChannelsPadded * n)];
-        continue;
-      }
+//      if(computeOnCPU) {
+//        if(i >= numToRecord)
+//          continue;
+//        // Compute into a temporary padded buffer and then compact out the padding.
+//        vector<float> padded(batchSize * outChannelsPadded * hwSize, 0.0f);
+//        cpuBatchedMatMul(
+//          inputVec,filterVec,padded.data(),batchSize,hwSize,outChannelsPadded,inChannelsPadded,
+//          hwSize*inChannelsPadded,0,hwSize*outChannelsPadded
+//        );
+//        for(int n = 0; n<batchSize; n++)
+//          for(int y = 0; y<outChannels; y++)
+//            for(int x = 0; x<hwSize; x++)
+//              *(retBase++) = padded[x + hwSize * (y + outChannelsPadded * n)];
+//        continue;
+//      }
 
-      // WMMA matmul on pre-padded input (no separate pad step needed)
-      cl_event event;
-      err = doHGemmWmma_NCHW_ICOC(
-        kernel,
-        commandQueue,
-        cfg,
-        batchSize, inChannelsPadded, hwSize, outChannelsPadded,
-        input, filter, output,
-        &event
-      );
+//      // WMMA matmul on pre-padded input (no separate pad step needed)
+//      cl_event event;
+//      err = doHGemmWmma_NCHW_ICOC(
+//        kernel,
+//        commandQueue,
+//        cfg,
+//        batchSize, inChannelsPadded, hwSize, outChannelsPadded,
+//        input, filter, output,
+//        &event
+//      );
 
-      accums.countResultAndFreeEvent(err,event,weight);
-      if(accums.bad)
-        break; // Kill the loop and return what we have, if things are bad doesn't matter if ret is shorter.
+//      accums.countResultAndFreeEvent(err,event,weight);
+//      if(accums.bad)
+//        break; // Kill the loop and return what we have, if things are bad doesn't matter if ret is shorter.
 
-      if(i < numToRecord) {
-        // Read back the output.
-        vector<float> padded(batchSize * outChannelsPadded * hwSize, 0.0f);
-        blockingReadBufferHalfToFloat(commandQueue, output, batchSize * outChannelsPadded * hwSize, padded.data());
-        for(int n = 0; n<batchSize; n++)
-          for(int y = 0; y<outChannels; y++)
-            for(int x = 0; x<hwSize; x++)
-              *(retBase++) = padded[x + hwSize * (y + outChannelsPadded * n)];
-      }
-    }
+//      if(i < numToRecord) {
+//        // Read back the output.
+//        vector<float> padded(batchSize * outChannelsPadded * hwSize, 0.0f);
+//        blockingReadBufferHalfToFloat(commandQueue, output, batchSize * outChannelsPadded * hwSize, padded.data());
+//        for(int n = 0; n<batchSize; n++)
+//          for(int y = 0; y<outChannels; y++)
+//            for(int x = 0; x<hwSize; x++)
+//              *(retBase++) = padded[x + hwSize * (y + outChannelsPadded * n)];
+//      }
+//    }
 
-    clReleaseMemObject(input);
-    clReleaseMemObject(filter);
-    clReleaseMemObject(output);
+//    clReleaseMemObject(input);
+//    clReleaseMemObject(filter);
+//    clReleaseMemObject(output);
 
-    clReleaseKernel(kernel);
-    clReleaseProgram(program);
+//    clReleaseKernel(kernel);
+//    clReleaseProgram(program);
 
-    size_t finalRetSize = retBase - ret.data();
-    ret.resize(finalRetSize);
+//    size_t finalRetSize = retBase - ret.data();
+//    ret.resize(finalRetSize);
 
-    return accums;
-  };
+//    return accums;
+//  };
 
-  bool stopOnReferenceImplFail = true;
-  bestKernelsPerSecond = 0.0;
-  double errorToleranceScale = 0.002;
+//  bool stopOnReferenceImplFail = true;
+//  bestKernelsPerSecond = 0.0;
+//  double errorToleranceScale = 0.002;
 
-  bool suc = testAllConfigs(
-    stopOnReferenceImplFail,
-    configs,
-    currentConfig,
-    referenceConfig,
-    out,
-    verboseErrors,
-    verboseTuner,
-    errorToleranceScale,
-    std::function<string(const OpenCLTuneParams& cfg)>(getDesc),
-    std::function<OpenCLTuneAccums(const OpenCLTuneParams& cfg, vector<float>& ret, bool computeOnCPU)>(test),
-    bestKernelsPerSecond
-  );
-  if(suc) {
-    tunedConfig = currentConfig;
-  }
-  return suc;
-}
+//  bool suc = testAllConfigs(
+//    stopOnReferenceImplFail,
+//    configs,
+//    currentConfig,
+//    referenceConfig,
+//    out,
+//    verboseErrors,
+//    verboseTuner,
+//    errorToleranceScale,
+//    std::function<string(const OpenCLTuneParams& cfg)>(getDesc),
+//    std::function<OpenCLTuneAccums(const OpenCLTuneParams& cfg, vector<float>& ret, bool computeOnCPU)>(test),
+//    bestKernelsPerSecond
+//  );
+//  if(suc) {
+//    tunedConfig = currentConfig;
+//  }
+//  return suc;
+//}
 
 
 static void tuneTransform(
@@ -4542,91 +4535,12 @@ void OpenCLTuner::tune(
       static constexpr double FP16_TENSORCORE_REQUIRED_SPEEDUP = 0.9;
       bool foundGoodFP16 = false;
 
-      bool shouldTestFP16TensorCores = testFP16TensorCoresMode == enabled_t::True || (testFP16TensorCoresMode == enabled_t::Auto && !foundGoodFP16);
-      if(shouldTestFP16TensorCores) {
-        {
-          OpenCLTuneParams result16;
-          double bestKernelsPerSecond16 = 0.0;
-          bool suc = tuneHGemmWmma(
-            currentConfig,
-            untunedConfig,
-            context,
-            commandQueue,
-            deviceIdsToUse,
-            batchSize,
-            nnXLen,
-            nnYLen,
-            modelInfo,
-            full,
-            out,
-            verboseErrors,
-            verboseTuner,
-            result16,
-            bestKernelsPerSecond16
-          );
-          if(!suc) {
-            out << "FP16 tensor core tuning failed, assuming no FP16 tensor core support" << endl;
-          }
-          else if(bestKernelsPerSecond16 / FP16_TENSORCORE_REQUIRED_SPEEDUP < bestKernelsPerSecond) {
-            currentConfig = result16;
-            currentConfig.canUseFP16Storage = true;
-            currentConfig.canUseFP16TensorCores = true;
-            out << "FP16 tensor cores not significantly faster, not enabling" << endl;
-          }
-          else {
-            currentConfig = result16;
-            currentConfig.canUseFP16Storage = true;
-            currentConfig.canUseFP16TensorCores = true;
-            currentConfig.shouldUseFP16Storage = true;
-            currentConfig.shouldUseFP16TensorCores = true;
-            bestKernelsPerSecond = bestKernelsPerSecond16 / FP16_TENSORCORE_REQUIRED_SPEEDUP;
-            foundGoodFP16 = true;
-            out << "Enabling FP16 tensor cores due to better performance" << endl;
-          }
-        }
-        {
-          // Also try tuning FP16 tensor cores for 1x1 convs
-          OpenCLTuneParams result16;
-          double bestKernelsPerSecond16 = 0.0;
-          bool suc = tuneHGemmWmmaNCHW(
-            currentConfig,
-            untunedConfig,
-            context,
-            commandQueue,
-            deviceIdsToUse,
-            batchSize,
-            nnXLen,
-            nnYLen,
-            modelInfo,
-            full,
-            out,
-            verboseErrors,
-            verboseTuner,
-            result16,
-            bestKernelsPerSecond16
-          );
-          if(!suc) {
-            out << "FP16 tensor core tuning failed for 1x1 convs" << endl;
-            currentConfig.canUseFP16TensorCoresFor1x1 = false;
-            currentConfig.shouldUseFP16TensorCoresFor1x1 = false;
-          }
-          // If we're using tensor cores normally, AND they're fast enough, then use them for 1x1 convs.
-          // Require 120% speedup for 1x1 to be conservative against the overhead of the extra
-          // pad-copy kernel launch that the NCHW WMMA path needs.
-          else if(currentConfig.shouldUseFP16TensorCores && bestKernelsPerSecond16 / 1.2 >= bestXGemmDirectKernelsPerSecond) {
-            out << "FP16 tensor cores enabled for 1x1 convs" << endl;
-            currentConfig = result16;
-            currentConfig.canUseFP16TensorCoresFor1x1 = true;
-            currentConfig.shouldUseFP16TensorCoresFor1x1 = true;
-          }
-          else {
-            out << "FP16 tensor cores not enabled for 1x1 convs" << endl;
-            currentConfig = result16;
-            currentConfig.canUseFP16TensorCoresFor1x1 = true;
-            currentConfig.shouldUseFP16TensorCoresFor1x1 = false;
-          }
-        }
-      }
+      // [patch] WMMA tuning disabled entirely (Mali driver bug: WMMA kernels fail to compile).
+      (void)testFP16TensorCoresMode;
+      currentConfig.canUseFP16TensorCores = false;
+      currentConfig.canUseFP16TensorCoresFor1x1 = false;
+      currentConfig.shouldUseFP16TensorCores = false;
+      currentConfig.shouldUseFP16TensorCoresFor1x1 = false;
 
       bool shouldTestFP16Compute = testFP16ComputeMode == enabled_t::True || (testFP16ComputeMode == enabled_t::Auto && device->info.supportsFP16Compute);
       if(shouldTestFP16Compute) {
@@ -4739,9 +4653,7 @@ void OpenCLTuner::tune(
   else {
     out << "Using FP32 compute!" << endl;
   }
-  if(currentConfig.shouldUseFP16TensorCores) {
-    out << "Using FP16 tensor cores!" << endl;
-  }
+  // [patch] WMMA banner removed.
 
 
   {
