@@ -30,8 +30,7 @@ namespace OpenCLKernels {
 
   extern std::string xgemmDirect;
   extern std::string xgemm;
-  extern std::string hgemmWmma;
-  extern std::string hgemmWmmaNCHW;
+  // [patch] WMMA kernel source strings removed.
 
   // Transformer kernels
   extern std::string transformerRMSNorm;
